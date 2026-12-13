@@ -203,6 +203,10 @@ h2 {
     .unidade-tematica { gap: 8px; }
 }
 
+
+/* Barras dinâmicas para qualquer módulo da matriz */
+#painel-progresso .linha-progresso { margin-top: 16px; }
+#painel-progresso .trilho-progresso { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -280,40 +284,23 @@ h2 {
     </div>
 
     <article id="pagina-disciplina" class="pagina-disciplina" hidden>
-        <button type="button" id="voltar-lista" class="botao-voltar">Voltar à lista de disciplinas</button>
-        <h2 id="titulo-disciplina"></h2>
-        <p id="metadados-disciplina" class="metadados-disciplina"></p>
-
-        <section class="bloco-disciplina" aria-label="Progresso de estudos">
-            <h3>Acompanhamento do autoestudo</h3>
-            <div class="linha-progresso"><strong>Disciplina D01</strong><span id="valor-disciplina">0h / 60h — 0%</span></div>
-            <div class="trilho-progresso"><div id="barra-disciplina" class="preenchimento-progresso"></div></div>
-            <div id="linha-m1"><div class="linha-progresso"><strong>Módulo M1</strong><span id="valor-modulo">0h / 108h — 0%</span></div>
-            <div class="trilho-progresso"><div id="barra-modulo" class="preenchimento-progresso"></div></div></div>
-            <div id="linha-m2" hidden><div class="linha-progresso"><strong>Módulo M2</strong><span id="valor-m2">0h / 108h — 0%</span></div><div class="trilho-progresso"><div id="barra-m2" class="preenchimento-progresso"></div></div></div>
-            <div id="linha-m5" hidden><div class="linha-progresso"><strong>Módulo M5</strong><span id="valor-m5">0h / 108h — 0%</span></div><div class="trilho-progresso"><div id="barra-m5" class="preenchimento-progresso"></div></div></div>
-            <div id="linha-m6" hidden><div class="linha-progresso"><strong>Módulo M6</strong><span id="valor-m6">0h / 108h — 0%</span></div><div class="trilho-progresso"><div id="barra-m6" class="preenchimento-progresso"></div></div></div>
-            <div class="linha-progresso"><strong>Formação completa</strong><span id="valor-geral">0h / 2856h — 0%</span></div>
-            <div class="trilho-progresso"><div id="barra-geral" class="preenchimento-progresso"></div></div>
-            <p class="nota-progresso">O progresso é calculado pelas horas concluídas nas disciplinas já implementadas.</p>
-            <p class="nota-progresso" id="aviso-armazenamento">As marcações ficam salvas somente neste navegador, sem autenticação ou sincronização.</p>
-        </section>
-
-        <section class="bloco-disciplina"><h3>Ementa</h3><p id="ementa-disciplina"></p></section>
-        <section class="bloco-disciplina">
-            <h3>Unidades temáticas e distribuição da carga horária</h3>
-            <p class="nota-progresso" id="nota-unidades">Marque uma unidade quando concluir o estudo do conteúdo.</p>
-            <div id="lista-unidades"></div>
-        </section>
-        <section class="bloco-disciplina"><h3>Orientações pedagógicas e pré-requisitos</h3><p id="orientacao-disciplina"></p></section>
-        <section class="bloco-disciplina"><h3>Bibliografia recomendada</h3><p id="bibliografia-disciplina"></p></section>
-        <section class="bloco-disciplina"><h3>Videoaulas</h3><p>Espaço reservado para links de videoaulas selecionadas.</p></section>
-        <section class="bloco-disciplina"><h3>Exercícios e materiais complementares</h3><p>Espaço reservado para listas de exercícios e recursos complementares autorizados.</p><p id="pratica-disciplina"></p></section>
-    </article>
+<button type="button" id="voltar-lista" class="botao-voltar">Voltar à lista de disciplinas</button>
+<h2 id="titulo-disciplina"></h2><p id="metadados-disciplina" class="metadados-disciplina"></p>
+<section class="bloco-disciplina"><h3>Acompanhamento do autoestudo</h3><div id="painel-progresso"></div>
+<p class="nota-progresso">O progresso de cada módulo considera apenas disciplinas já implementadas; os módulos de 132h (M10 e M11) são ponderados pela carga horária no total de 2.856h.</p>
+<p class="nota-progresso" id="aviso-armazenamento">As marcações ficam armazenadas neste navegador, sem autenticação ou sincronização.</p></section>
+<section class="bloco-disciplina"><h3>Ementa</h3><p id="ementa-disciplina"></p></section>
+<section class="bloco-disciplina"><h3>Unidades temáticas e carga horária</h3><p class="nota-progresso">Marque cada etapa após concluir o estudo. Etapas divididas entre módulos mantêm a carga horária temática original.</p><div id="lista-unidades"></div></section>
+<section class="bloco-disciplina"><h3>Orientações pedagógicas e pré-requisitos</h3><p id="orientacao-disciplina"></p></section>
+<section class="bloco-disciplina"><h3>Bibliografia recomendada</h3><p id="bibliografia-disciplina"></p></section>
+<section class="bloco-disciplina"><h3>Videoaulas</h3><p>Espaço reservado para links de videoaulas selecionadas.</p></section>
+<section class="bloco-disciplina"><h3>Exercícios e materiais complementares</h3><p>Espaço reservado para listas de exercícios e recursos complementares autorizados.</p><p id="pratica-disciplina"></p></section>
+</article>
 
 </section>
 
 <script>
+"use strict";
 const areasMatematica = {
     fundamentos: {
         titulo: "Fundamentos da Matemática",
@@ -381,296 +368,104 @@ const areasMatematica = {
     }
 };
 
-const d01 = {"codigo": "D01", "nome": "Fundamentos de Matemática", "area": "Fundamentos da Matemática", "modulo": "M1", "horas": 60, "ementa": "linguagem e notação matemática; conjuntos e operações; relações e produto cartesiano; funções e suas propriedades; relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis; cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração.", "bibliografia": "Daniel C. Isaksen, Introdução à Teoria dos Conjuntos (quando disponível em edição em português); Elon Lages Lima, Curso de Análise, vol. 1 (capítulos iniciais, leitura orientada); Richard Hammack, Book of Proof (material complementar em inglês, gratuito).", "pratica": "GeoGebra: diagramas de conjuntos, relações e funções; planilha para explorar conjuntos finitos e padrões. Uso ilustrativo, não substitui a argumentação escrita.", "orientacao": "Disciplina de linguagem e estruturas básicas, não substitui D03. Antes de provas formais, praticar definições, exemplos e contraexemplos; retomar conjuntos, funções e quantificadores ao longo de todo o percurso.", "unidades": [{"titulo": "Linguagem e notação matemática; conjuntos e operações", "horas": 12}, {"titulo": "Relações e produto cartesiano; funções e suas propriedades", "horas": 14}, {"titulo": "Relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis", "horas": 16}, {"titulo": "Cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração", "horas": 18}]};
-const d02 = {"codigo": "D02", "nome": "Matemática Elementar: Álgebra, Funções e Trigonometria", "area": "Fundamentos da Matemática", "horas": 96, "ementa": "conjuntos numéricos e propriedades dos reais; intervalos, desigualdades e módulo; expressões algébricas, fatoração e frações algébricas; polinômios, raízes e equações; inequações e sistemas; funções, domínio, imagem, composição e inversa; funções polinomiais, racionais, exponenciais e logarítmicas; funções trigonométricas, identidades e equações; funções trigonométricas inversas; transformações de gráficos e modelagem elementar.", "bibliografia": "Gelson Iezzi et al., Fundamentos de Matemática Elementar, volumes pertinentes (Conjuntos e Funções; Logaritmos; Trigonometria; Complexos, Polinômios e Equações); Hamilton Luiz Guidorizzi, Um Curso de Cálculo, vol. 1 (revisão de funções).", "pratica": "GeoGebra Gráfico: famílias de funções, transformações, parâmetros, interseções e inequações; planilha para tabelas e sequências.", "orientacao": "Consolida ferramentas algébricas indispensáveis ao cálculo. Priorizar manipulação correta, domínio de funções e interpretação gráfica; não antecipar resultados de análise real sem seus fundamentos.", "unidades": [{"titulo": "Conjuntos numéricos e propriedades dos reais; intervalos, desigualdades e módulo", "horas": 16}, {"titulo": "Expressões algébricas, fatoração e frações algébricas; polinômios, raízes e equações; inequações e sistemas", "horas": 22}, {"titulo": "Funções, domínio, imagem, composição e inversa; funções polinomiais, racionais, exponenciais e logarítmicas", "horas": 22}, {"titulo": "Funções trigonométricas, identidades e equações; funções trigonométricas inversas", "horas": 24}, {"titulo": "Transformações de gráficos e modelagem elementar", "horas": 12}]};
-const d03 = {"codigo": "D03", "nome": "Lógica Matemática e Técnicas de Demonstração", "area": "Fundamentos da Matemática", "horas": 72, "ementa": "proposições e conectivos; tabelas-verdade; equivalências e implicações; predicados e quantificadores; negação de proposições quantificadas; regras de inferência e validade; demonstração direta, contrapositiva e por contradição; equivalência; existência e unicidade; contraexemplos; indução e indução forte; definições recursivas; princípio da boa ordenação; escrita e revisão de demonstrações.", "bibliografia": "Arnaldo Garcia e Yves Lequain, Elementos de Álgebra (para exemplos matemáticos); Daniel J. Velleman, How to Prove It (inglês, apenas como complemento); notas de apoio em português podem ser usadas em paralelo. Para autoestudo, priorizar exercícios resolvidos e redação integral das provas.", "pratica": "Não exige software. Logisim ou simuladores de lógica digital são opcionais para circuitos proposicionais; tabelas-verdade podem ser conferidas em planilha ou Python.", "orientacao": "Embora apareça após disciplinas iniciais de cálculo, as técnicas de demonstração são transversais. Recomenda-se antecipar informalmente lógica, quantificadores e prova por indução desde D01, e aprofundar aqui a escrita rigorosa.", "unidades": [{"titulo": "Proposições e conectivos; tabelas-verdade; equivalências e implicações", "horas": 12}, {"titulo": "Predicados e quantificadores; negação de proposições quantificadas; regras de inferência e validade", "horas": 14}, {"titulo": "Demonstração direta, contrapositiva e por contradição; equivalência; existência e unicidade; contraexemplos", "horas": 20}, {"titulo": "Indução e indução forte; definições recursivas; princípio da boa ordenação", "horas": 16}, {"titulo": "Escrita e revisão de demonstrações", "horas": 10}]};
-const d04 = {"codigo": "D04", "nome": "Geometria Elementar: Plana e Espacial", "area": "Geometria", "horas": 60, "modulo": "M2", "ementa": "pontos, retas, planos, ângulos, paralelismo e perpendicularismo; triângulos, congruência e semelhança; teorema de Tales e Pitágoras; polígonos e quadriláteros; circunferência e círculo; perímetros e áreas; posições relativas no espaço; prismas, pirâmides, cilindros, cones e esfera; áreas e volumes; resolução de problemas geométricos.", "bibliografia": "Gelson Iezzi et al., Fundamentos de Matemática Elementar, volumes de Geometria Plana e Geometria Espacial; José Ruy Giovanni e José Roberto Bonjorno, Matemática Completa (consulta de revisão, se necessário).", "pratica": "GeoGebra Geometria: construções, ângulos, triângulos, circunferências, transformações e verificação experimental de relações; GeoGebra 3D: sólidos, áreas e volumes.", "orientacao": "Etapa geométrica elementar de visualização e resolução de problemas; não equivale à abordagem axiomática de D30. Usar desenhos para conjecturar, distinguindo evidência visual de demonstração.", "unidades": [{"titulo": "Pontos, retas, planos, ângulos, paralelismo e perpendicularismo; triângulos, congruência e semelhança", "horas": 12}, {"titulo": "Teorema de Tales e Pitágoras; polígonos e quadriláteros", "horas": 12}, {"titulo": "Circunferência e círculo; perímetros e áreas", "horas": 12}, {"titulo": "Posições relativas no espaço; prismas, pirâmides, cilindros, cones e esfera", "horas": 12}, {"titulo": "Áreas e volumes; resolução de problemas geométricos", "horas": 12}]};
-const CHAVE_D04 = "matematica-d04-progresso-v1";
-let concluidasD04 = new Set();
-try {
- const salvas = JSON.parse(localStorage.getItem(CHAVE_D04) || "[]");
- if (Array.isArray(salvas)) concluidasD04 = new Set(salvas.filter(i => Number.isInteger(i) && i >= 0 && i < d04.unidades.length));
-} catch (_) {}
-const CHAVE_D03 = "matematica-d03-progresso-v1";
-// D03 ocupa 36h no M5 e 36h no M6. A terceira unidade (20h)
-// é repartida em duas etapas de 10h, sem duplicar horas.
-const etapasD03 = [
-    {titulo: d03.unidades[0].titulo, horas:12, modulo:"M5"},
-    {titulo: d03.unidades[1].titulo, horas:14, modulo:"M5"},
-    {titulo: d03.unidades[2].titulo+" — etapa 1 de 2", horas:10, modulo:"M5"},
-    {titulo: d03.unidades[2].titulo+" — etapa 2 de 2", horas:10, modulo:"M6"},
-    {titulo: d03.unidades[3].titulo, horas:16, modulo:"M6"},
-    {titulo: d03.unidades[4].titulo, horas:10, modulo:"M6"}
-];
-let concluidasD03 = new Set();
-try {
-    const salvasD03 = JSON.parse(localStorage.getItem(CHAVE_D03) || "[]");
-    if (Array.isArray(salvasD03)) concluidasD03 = new Set(salvasD03.filter(i => Number.isInteger(i) && i >= 0 && i < etapasD03.length));
-} catch (_) {}
-const CH_TOTAL = 2856;
-const CH_M1 = 108;
-const CHAVE_D01 = "matematica-d01-progresso-v1";
-const CHAVE_D02 = "matematica-d02-progresso-v1";
-const etapasD02 = [
- {titulo: d02.unidades[0].titulo, horas:16, modulo:"M1"},
- {titulo: d02.unidades[1].titulo, horas:22, modulo:"M1"},
- {titulo: d02.unidades[2].titulo+" — etapa 1 de 2", horas:10, modulo:"M1"},
- {titulo: d02.unidades[2].titulo+" — etapa 2 de 2", horas:12, modulo:"M2"},
- {titulo: d02.unidades[3].titulo, horas:24, modulo:"M2"},
- {titulo: d02.unidades[4].titulo, horas:12, modulo:"M2"}
-];
-let concluidasD02 = new Set();
-try { const salvasD02 = JSON.parse(localStorage.getItem(CHAVE_D02) || "[]"); if (Array.isArray(salvasD02)) concluidasD02 = new Set(salvasD02.filter(i => Number.isInteger(i) && i >= 0 && i < etapasD02.length)); } catch (_) {}
+const disciplinas = {"D01": {"codigo": "D01", "nome": "Fundamentos de Matemática", "area": "Fundamentos da Matemática", "modulo": "M1", "horas": 60, "ementa": "linguagem e notação matemática; conjuntos e operações; relações e produto cartesiano; funções e suas propriedades; relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis; cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração.", "bibliografia": "Daniel C. Isaksen, Introdução à Teoria dos Conjuntos (quando disponível em edição em português); Elon Lages Lima, Curso de Análise, vol. 1 (capítulos iniciais, leitura orientada); Richard Hammack, Book of Proof (material complementar em inglês, gratuito).", "pratica": "GeoGebra: diagramas de conjuntos, relações e funções; planilha para explorar conjuntos finitos e padrões. Uso ilustrativo, não substitui a argumentação escrita.", "orientacao": "Disciplina de linguagem e estruturas básicas, não substitui D03. Antes de provas formais, praticar definições, exemplos e contraexemplos; retomar conjuntos, funções e quantificadores ao longo de todo o percurso.", "unidades": [{"titulo": "Linguagem e notação matemática; conjuntos e operações", "horas": 12}, {"titulo": "Relações e produto cartesiano; funções e suas propriedades", "horas": 14}, {"titulo": "Relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis", "horas": 16}, {"titulo": "Cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração", "horas": 18}]}, "D02": {"codigo": "D02", "nome": "Matemática Elementar: Álgebra, Funções e Trigonometria", "area": "Fundamentos da Matemática", "horas": 96, "ementa": "conjuntos numéricos e propriedades dos reais; intervalos, desigualdades e módulo; expressões algébricas, fatoração e frações algébricas; polinômios, raízes e equações; inequações e sistemas; funções, domínio, imagem, composição e inversa; funções polinomiais, racionais, exponenciais e logarítmicas; funções trigonométricas, identidades e equações; funções trigonométricas inversas; transformações de gráficos e modelagem elementar.", "bibliografia": "Gelson Iezzi et al., Fundamentos de Matemática Elementar, volumes pertinentes (Conjuntos e Funções; Logaritmos; Trigonometria; Complexos, Polinômios e Equações); Hamilton Luiz Guidorizzi, Um Curso de Cálculo, vol. 1 (revisão de funções).", "pratica": "GeoGebra Gráfico: famílias de funções, transformações, parâmetros, interseções e inequações; planilha para tabelas e sequências.", "orientacao": "Consolida ferramentas algébricas indispensáveis ao cálculo. Priorizar manipulação correta, domínio de funções e interpretação gráfica; não antecipar resultados de análise real sem seus fundamentos.", "unidades": [{"titulo": "Conjuntos numéricos e propriedades dos reais; intervalos, desigualdades e módulo", "horas": 16}, {"titulo": "Expressões algébricas, fatoração e frações algébricas; polinômios, raízes e equações; inequações e sistemas", "horas": 22}, {"titulo": "Funções, domínio, imagem, composição e inversa; funções polinomiais, racionais, exponenciais e logarítmicas", "horas": 22}, {"titulo": "Funções trigonométricas, identidades e equações; funções trigonométricas inversas", "horas": 24}, {"titulo": "Transformações de gráficos e modelagem elementar", "horas": 12}]}, "D03": {"codigo": "D03", "nome": "Lógica Matemática e Técnicas de Demonstração", "area": "Fundamentos da Matemática", "horas": 72, "ementa": "proposições e conectivos; tabelas-verdade; equivalências e implicações; predicados e quantificadores; negação de proposições quantificadas; regras de inferência e validade; demonstração direta, contrapositiva e por contradição; equivalência; existência e unicidade; contraexemplos; indução e indução forte; definições recursivas; princípio da boa ordenação; escrita e revisão de demonstrações.", "bibliografia": "Arnaldo Garcia e Yves Lequain, Elementos de Álgebra (para exemplos matemáticos); Daniel J. Velleman, How to Prove It (inglês, apenas como complemento); notas de apoio em português podem ser usadas em paralelo. Para autoestudo, priorizar exercícios resolvidos e redação integral das provas.", "pratica": "Não exige software. Logisim ou simuladores de lógica digital são opcionais para circuitos proposicionais; tabelas-verdade podem ser conferidas em planilha ou Python.", "orientacao": "Embora apareça após disciplinas iniciais de cálculo, as técnicas de demonstração são transversais. Recomenda-se antecipar informalmente lógica, quantificadores e prova por indução desde D01, e aprofundar aqui a escrita rigorosa.", "unidades": [{"titulo": "Proposições e conectivos; tabelas-verdade; equivalências e implicações", "horas": 12}, {"titulo": "Predicados e quantificadores; negação de proposições quantificadas; regras de inferência e validade", "horas": 14}, {"titulo": "Demonstração direta, contrapositiva e por contradição; equivalência; existência e unicidade; contraexemplos", "horas": 20}, {"titulo": "Indução e indução forte; definições recursivas; princípio da boa ordenação", "horas": 16}, {"titulo": "Escrita e revisão de demonstrações", "horas": 10}]}, "D04": {"codigo": "D04", "nome": "Geometria Elementar: Plana e Espacial", "area": "Geometria", "horas": 60, "modulo": "M2", "ementa": "pontos, retas, planos, ângulos, paralelismo e perpendicularismo; triângulos, congruência e semelhança; teorema de Tales e Pitágoras; polígonos e quadriláteros; circunferência e círculo; perímetros e áreas; posições relativas no espaço; prismas, pirâmides, cilindros, cones e esfera; áreas e volumes; resolução de problemas geométricos.", "bibliografia": "Gelson Iezzi et al., Fundamentos de Matemática Elementar, volumes de Geometria Plana e Geometria Espacial; José Ruy Giovanni e José Roberto Bonjorno, Matemática Completa (consulta de revisão, se necessário).", "pratica": "GeoGebra Geometria: construções, ângulos, triângulos, circunferências, transformações e verificação experimental de relações; GeoGebra 3D: sólidos, áreas e volumes.", "orientacao": "Etapa geométrica elementar de visualização e resolução de problemas; não equivale à abordagem axiomática de D30. Usar desenhos para conjecturar, distinguindo evidência visual de demonstração.", "unidades": [{"titulo": "Pontos, retas, planos, ângulos, paralelismo e perpendicularismo; triângulos, congruência e semelhança", "horas": 12}, {"titulo": "Teorema de Tales e Pitágoras; polígonos e quadriláteros", "horas": 12}, {"titulo": "Circunferência e círculo; perímetros e áreas", "horas": 12}, {"titulo": "Posições relativas no espaço; prismas, pirâmides, cilindros, cones e esfera", "horas": 12}, {"titulo": "Áreas e volumes; resolução de problemas geométricos", "horas": 12}]}, "D05": {"codigo": "D05", "nome": "Geometria Analítica", "area": "Geometria", "horas": 72, "ementa": "coordenadas cartesianas; vetores no plano e no espaço; operações vetoriais; produto escalar e vetorial; retas e planos; ângulos, distâncias e posições relativas; circunferências e esferas; cônicas e quádricas; mudanças de coordenadas; classificação de cônicas; sistemas lineares e interpretação geométrica; formas quadráticas em nível introdutório.", "bibliografia": "Elon Lages Lima, Geometria Analítica e Álgebra Linear (IMPA); Paulo Boulos e Ivan de Camargo, Geometria Analítica: um tratamento vetorial; Alfredo Steinbruch e Paulo Winterle, Geometria Analítica.", "pratica": "GeoGebra 2D/3D: retas, planos, distâncias, cônicas, quádricas, vetores e posições relativas; variar coeficientes e observar degenerações.", "orientacao": "A geometria vetorial prepara o cálculo multivariável antes de Álgebra Linear I. Trabalhar operações e equações de retas e planos concretamente; a fundamentação abstrata virá em D08–D09.", "unidades": [{"titulo": "Coordenadas cartesianas; vetores no plano e no espaço; operações vetoriais; produto escalar e vetorial", "horas": 16}, {"titulo": "Retas e planos; ângulos, distâncias e posições relativas", "horas": 14}, {"titulo": "Circunferências e esferas; cônicas e quádricas", "horas": 16}, {"titulo": "Mudanças de coordenadas; classificação de cônicas", "horas": 14}, {"titulo": "Sistemas lineares e interpretação geométrica; formas quadráticas em nível introdutório", "horas": 12}]}, "D06": {"codigo": "D06", "nome": "Cálculo Diferencial de Uma Variável", "area": "Cálculo e Equações Diferenciais", "horas": 108, "ementa": "números reais e funções; limites e continuidade; limites laterais e no infinito; propriedades dos limites; derivada como limite e interpretação geométrica/física; regras de derivação; derivação implícita e funções inversas; teoremas de Rolle e do valor médio; crescimento, extremos e concavidade; regra de L’Hôpital; fórmula de Taylor; problemas de otimização e aproximação.", "bibliografia": "Mauro Patrão, Cálculo 1: derivada e integral em uma variável (UnB, acesso aberto); Hamilton Luiz Guidorizzi, Um Curso de Cálculo, vol. 1; Ivan de Camargo e Paulo Boulos, Cálculo Diferencial e Integral, vol. 1; James Stewart, Cálculo, vol. 1 (apoio visual).", "pratica": "GeoGebra Gráfico/CAS: secantes aproximando tangentes, limites numéricos, derivadas, retas tangentes, extremos, concavidade e otimização; planilha para tabelas de diferenças.", "orientacao": "Curso inicial de cálculo, com argumentos intuitivos e justificativas compatíveis com a preparação. Limites e continuidade serão reconstruídos com rigor em D18; evitar apresentar regras computacionais como provas universais.", "unidades": [{"titulo": "Números reais e funções; limites e continuidade; limites laterais e no infinito; propriedades dos limites", "horas": 22}, {"titulo": "Derivada como limite e interpretação geométrica/física; regras de derivação; derivação implícita e funções inversas", "horas": 24}, {"titulo": "Teoremas de Rolle e do valor médio; crescimento, extremos e concavidade", "horas": 22}, {"titulo": "Regra de L’Hôpital; fórmula de Taylor", "horas": 22}, {"titulo": "Problemas de otimização e aproximação", "horas": 18}]}, "D07": {"codigo": "D07", "nome": "Cálculo Integral de Uma Variável", "area": "Cálculo e Equações Diferenciais", "horas": 108, "ementa": "primitivas e integrais indefinidas; somas de Riemann; integral definida e propriedades; teorema fundamental do cálculo; técnicas de integração (substituição, partes, frações parciais e integrais trigonométricas); aplicações a áreas, volumes, comprimento e trabalho; integrais impróprias; sequências e séries numéricas; testes de convergência; convergência absoluta e condicional; séries de potências; raio e intervalo de convergência; séries de Taylor e Maclaurin.", "bibliografia": "Mauro Patrão, Cálculo 1: derivada e integral em uma variável (UnB); Hamilton Luiz Guidorizzi, Um Curso de Cálculo, vol. 1; Ivan de Camargo e Paulo Boulos, Cálculo Diferencial e Integral, vol. 1.", "pratica": "GeoGebra CAS: primitivas, integrais definidas e áreas; planilha para somas de Riemann e séries; Python/SymPy para comparar integrais exatas e aproximações numéricas.", "orientacao": "Consolidar integração de Riemann, teorema fundamental e técnicas, com problemas variados. A integral de Lebesgue será estudada apenas em D22; não é pré-requisito desta etapa.", "unidades": [{"titulo": "Primitivas e integrais indefinidas; somas de Riemann; integral definida e propriedades; teorema fundamental do cálculo", "horas": 24}, {"titulo": "Técnicas de integração (substituição, partes, frações parciais e integrais trigonométricas); aplicações a áreas, volumes, comprimento e trabalho", "horas": 24}, {"titulo": "Integrais impróprias", "horas": 12}, {"titulo": "Sequências e séries numéricas; testes de convergência; convergência absoluta e condicional", "horas": 24}, {"titulo": "Séries de potências; raio e intervalo de convergência; séries de Taylor e Maclaurin", "horas": 24}]}, "D08": {"codigo": "D08", "nome": "Álgebra Linear I", "area": "Álgebra e Teoria dos Números", "horas": 108, "ementa": "sistemas lineares e escalonamento; matrizes e operações; determinantes; espaços vetoriais e subespaços; combinações lineares, geradores e independência; bases e dimensão; coordenadas e mudança de base; transformações lineares; núcleo, imagem e teorema do núcleo e da imagem; matrizes de transformações e posto.", "bibliografia": "Elon Lages Lima, Álgebra Linear (IMPA); Alfredo Steinbruch e Paulo Winterle, Álgebra Linear; José Luiz Boldrini et al., Álgebra Linear.", "pratica": "GeoGebra CAS/planilha ou Python (NumPy): escalonamento, sistemas, matrizes, bases, transformações lineares e visualização de núcleo/imagem em dimensões 2 e 3.", "orientacao": "Formaliza espaços vetoriais e aplicações lineares já encontrados em geometria e cálculo. Como surge depois do cálculo multivariável, revisar no início as noções matriciais e geométricas utilizadas anteriormente.", "unidades": [{"titulo": "Sistemas lineares e escalonamento; matrizes e operações; determinantes", "horas": 22}, {"titulo": "Espaços vetoriais e subespaços; combinações lineares, geradores e independência; bases e dimensão", "horas": 26}, {"titulo": "Coordenadas e mudança de base", "horas": 16}, {"titulo": "Transformações lineares; núcleo, imagem e teorema do núcleo e da imagem", "horas": 26}, {"titulo": "Matrizes de transformações e posto", "horas": 18}]}, "D09": {"codigo": "D09", "nome": "Álgebra Linear II", "area": "Álgebra e Teoria dos Números", "horas": 108, "ementa": "espaços com produto interno; normas e distâncias; ortogonalidade e bases ortonormais; processo de Gram–Schmidt; projeções; operadores lineares e adjuntos; operadores autoadjuntos, ortogonais e normais; autovalores e autovetores; polinômio característico e minimal; diagonalização; subespaços invariantes; teorema espectral; formas bilineares e quadráticas; introdução à forma de Jordan.", "bibliografia": "Elon Lages Lima, Álgebra Linear (IMPA); Carlos A. Callioli, Hygino H. Domingues e Roberto C. F. Costa, Álgebra Linear e Aplicações; Alfredo Steinbruch e Paulo Winterle, Álgebra Linear.", "pratica": "GeoGebra 3D e Python/NumPy: projeções, ortogonalização, autovetores, diagonalização, formas quadráticas e visualização de transformações.", "orientacao": "Aprofunda D08 em produto interno, operadores e teorema espectral finito-dimensional. Distinguir resultados para espaços reais/complexos e hipóteses dos teoremas; não pressupor análise funcional.", "unidades": [{"titulo": "Espaços com produto interno; normas e distâncias; ortogonalidade e bases ortonormais; processo de Gram–Schmidt; projeções", "horas": 24}, {"titulo": "Operadores lineares e adjuntos; operadores autoadjuntos, ortogonais e normais", "horas": 18}, {"titulo": "Autovalores e autovetores; polinômio característico e minimal; diagonalização", "horas": 28}, {"titulo": "Subespaços invariantes; teorema espectral", "horas": 22}, {"titulo": "Formas bilineares e quadráticas; introdução à forma de Jordan", "horas": 16}]}, "D10": {"codigo": "D10", "nome": "Combinatória e Teoria dos Grafos", "area": "Matemática Discreta, Probabilidade e Estatística", "horas": 72, "ementa": "princípios aditivo e multiplicativo; permutações, arranjos e combinações; princípio da inclusão-exclusão; princípio das gavetas; recorrências e funções geradoras em nível introdutório; grafos, subgrafos, caminhos, ciclos e conectividade; árvores; grafos eulerianos e hamiltonianos; planaridade; coloração; emparelhamentos e aplicações.", "bibliografia": "Augusto César de Oliveira Morgado et al., Análise Combinatória e Probabilidade; Paulo Feofiloff, Yoshiharu Kohayakawa e Yoshiko Wakabayashi, Uma Introdução Sucinta à Teoria dos Grafos (material didático em português, quando disponível); Júlio César de Mello e Souza, textos introdutórios de combinatória como apoio.", "pratica": "GeoGebra não é a ferramenta principal. Usar SageMath ou Python com NetworkX para desenhar grafos, testar caminhos, árvores, coloração e enumerar casos combinatórios.", "orientacao": "Aparece depois de D24 na sequência modular: por isso, D24 deve introduzir sua própria contagem elementar. Aqui, ampliar métodos combinatórios e introduzir grafos, sem tratar simulações como demonstrações.", "unidades": [{"titulo": "Princípios aditivo e multiplicativo; permutações, arranjos e combinações", "horas": 14}, {"titulo": "Princípio da inclusão-exclusão; princípio das gavetas; recorrências e funções geradoras em nível introdutório", "horas": 16}, {"titulo": "Grafos, subgrafos, caminhos, ciclos e conectividade; árvores", "horas": 14}, {"titulo": "Grafos eulerianos e hamiltonianos; planaridade", "horas": 14}, {"titulo": "Coloração; emparelhamentos e aplicações", "horas": 14}]}};
+const etapas = {"D01": [{"titulo": "Linguagem e notação matemática; conjuntos e operações", "horas": 12, "modulo": "M1"}, {"titulo": "Relações e produto cartesiano; funções e suas propriedades", "horas": 14, "modulo": "M1"}, {"titulo": "Relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis", "horas": 16, "modulo": "M1"}, {"titulo": "Cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração", "horas": 18, "modulo": "M1"}], "D02": [{"titulo": "Conjuntos numéricos e propriedades dos reais; intervalos, desigualdades e módulo", "horas": 16, "modulo": "M1"}, {"titulo": "Expressões algébricas, fatoração e frações algébricas; polinômios, raízes e equações; inequações e sistemas", "horas": 22, "modulo": "M1"}, {"titulo": "Funções, domínio, imagem, composição e inversa; funções polinomiais, racionais, exponenciais e logarítmicas — etapa 1 de 2", "horas": 10, "modulo": "M1"}, {"titulo": "Funções, domínio, imagem, composição e inversa; funções polinomiais, racionais, exponenciais e logarítmicas — etapa 2 de 2", "horas": 12, "modulo": "M2"}, {"titulo": "Funções trigonométricas, identidades e equações; funções trigonométricas inversas", "horas": 24, "modulo": "M2"}, {"titulo": "Transformações de gráficos e modelagem elementar", "horas": 12, "modulo": "M2"}], "D03": [{"titulo": "Proposições e conectivos; tabelas-verdade; equivalências e implicações", "horas": 12, "modulo": "M5"}, {"titulo": "Predicados e quantificadores; negação de proposições quantificadas; regras de inferência e validade", "horas": 14, "modulo": "M5"}, {"titulo": "Demonstração direta, contrapositiva e por contradição; equivalência; existência e unicidade; contraexemplos — etapa 1 de 2", "horas": 10, "modulo": "M5"}, {"titulo": "Demonstração direta, contrapositiva e por contradição; equivalência; existência e unicidade; contraexemplos — etapa 2 de 2", "horas": 10, "modulo": "M6"}, {"titulo": "Indução e indução forte; definições recursivas; princípio da boa ordenação", "horas": 16, "modulo": "M6"}, {"titulo": "Escrita e revisão de demonstrações", "horas": 10, "modulo": "M6"}], "D04": [{"titulo": "Pontos, retas, planos, ângulos, paralelismo e perpendicularismo; triângulos, congruência e semelhança", "horas": 12, "modulo": "M2"}, {"titulo": "Teorema de Tales e Pitágoras; polígonos e quadriláteros", "horas": 12, "modulo": "M2"}, {"titulo": "Circunferência e círculo; perímetros e áreas", "horas": 12, "modulo": "M2"}, {"titulo": "Posições relativas no espaço; prismas, pirâmides, cilindros, cones e esfera", "horas": 12, "modulo": "M2"}, {"titulo": "Áreas e volumes; resolução de problemas geométricos", "horas": 12, "modulo": "M2"}], "D05": [{"titulo": "Coordenadas cartesianas; vetores no plano e no espaço; operações vetoriais; produto escalar e vetorial", "horas": 16, "modulo": "M3"}, {"titulo": "Retas e planos; ângulos, distâncias e posições relativas", "horas": 14, "modulo": "M3"}, {"titulo": "Circunferências e esferas; cônicas e quádricas", "horas": 16, "modulo": "M3"}, {"titulo": "Mudanças de coordenadas; classificação de cônicas", "horas": 14, "modulo": "M3"}, {"titulo": "Sistemas lineares e interpretação geométrica; formas quadráticas em nível introdutório", "horas": 12, "modulo": "M3"}], "D06": [{"titulo": "Números reais e funções; limites e continuidade; limites laterais e no infinito; propriedades dos limites", "horas": 22, "modulo": "M3"}, {"titulo": "Derivada como limite e interpretação geométrica/física; regras de derivação; derivação implícita e funções inversas — etapa 1 de 2", "horas": 14, "modulo": "M3"}, {"titulo": "Derivada como limite e interpretação geométrica/física; regras de derivação; derivação implícita e funções inversas — etapa 2 de 2", "horas": 10, "modulo": "M4"}, {"titulo": "Teoremas de Rolle e do valor médio; crescimento, extremos e concavidade", "horas": 22, "modulo": "M4"}, {"titulo": "Regra de L’Hôpital; fórmula de Taylor", "horas": 22, "modulo": "M4"}, {"titulo": "Problemas de otimização e aproximação", "horas": 18, "modulo": "M4"}], "D07": [{"titulo": "Primitivas e integrais indefinidas; somas de Riemann; integral definida e propriedades; teorema fundamental do cálculo", "horas": 24, "modulo": "M4"}, {"titulo": "Técnicas de integração (substituição, partes, frações parciais e integrais trigonométricas); aplicações a áreas, volumes, comprimento e trabalho — etapa 1 de 2", "horas": 12, "modulo": "M4"}, {"titulo": "Técnicas de integração (substituição, partes, frações parciais e integrais trigonométricas); aplicações a áreas, volumes, comprimento e trabalho — etapa 2 de 2", "horas": 12, "modulo": "M5"}, {"titulo": "Integrais impróprias", "horas": 12, "modulo": "M5"}, {"titulo": "Sequências e séries numéricas; testes de convergência; convergência absoluta e condicional", "horas": 24, "modulo": "M5"}, {"titulo": "Séries de potências; raio e intervalo de convergência; séries de Taylor e Maclaurin", "horas": 24, "modulo": "M5"}], "D08": [{"titulo": "Sistemas lineares e escalonamento; matrizes e operações; determinantes", "horas": 22, "modulo": "M11"}, {"titulo": "Espaços vetoriais e subespaços; combinações lineares, geradores e independência; bases e dimensão", "horas": 26, "modulo": "M11"}, {"titulo": "Coordenadas e mudança de base", "horas": 16, "modulo": "M11"}, {"titulo": "Transformações lineares; núcleo, imagem e teorema do núcleo e da imagem — etapa 1 de 2", "horas": 8, "modulo": "M11"}, {"titulo": "Transformações lineares; núcleo, imagem e teorema do núcleo e da imagem — etapa 2 de 2", "horas": 18, "modulo": "M12"}, {"titulo": "Matrizes de transformações e posto", "horas": 18, "modulo": "M12"}], "D09": [{"titulo": "Espaços com produto interno; normas e distâncias; ortogonalidade e bases ortonormais; processo de Gram–Schmidt; projeções", "horas": 24, "modulo": "M12"}, {"titulo": "Operadores lineares e adjuntos; operadores autoadjuntos, ortogonais e normais", "horas": 18, "modulo": "M12"}, {"titulo": "Autovalores e autovetores; polinômio característico e minimal; diagonalização", "horas": 28, "modulo": "M12"}, {"titulo": "Subespaços invariantes; teorema espectral — etapa 1 de 2", "horas": 2, "modulo": "M12"}, {"titulo": "Subespaços invariantes; teorema espectral — etapa 2 de 2", "horas": 20, "modulo": "M13"}, {"titulo": "Formas bilineares e quadráticas; introdução à forma de Jordan", "horas": 16, "modulo": "M13"}], "D10": [{"titulo": "Princípios aditivo e multiplicativo; permutações, arranjos e combinações", "horas": 14, "modulo": "M15"}, {"titulo": "Princípio da inclusão-exclusão; princípio das gavetas; recorrências e funções geradoras em nível introdutório", "horas": 16, "modulo": "M15"}, {"titulo": "Grafos, subgrafos, caminhos, ciclos e conectividade; árvores", "horas": 14, "modulo": "M15"}, {"titulo": "Grafos eulerianos e hamiltonianos; planaridade", "horas": 14, "modulo": "M15"}, {"titulo": "Coloração; emparelhamentos e aplicações", "horas": 14, "modulo": "M15"}]};
+const TOTAL_HORAS = 2856;
+const MODULOS_132 = new Set(["M10", "M11"]);
 const grade = document.getElementById("grade-areas");
 const painel = document.getElementById("disciplinas-area");
-const titulo = document.getElementById("titulo-area");
-const lista = document.getElementById("lista-disciplinas");
-const voltar = document.getElementById("voltar-areas");
 const pagina = document.getElementById("pagina-disciplina");
+const lista = document.getElementById("lista-disciplinas");
 let areaAtual = "fundamentos";
-let disciplinaAtual = "D01";
-let concluidas = new Set();
-
-try {
-    const dados = JSON.parse(localStorage.getItem(CHAVE_D01) || "[]");
-    if (Array.isArray(dados)) {
-        concluidas = new Set(dados.filter(i => Number.isInteger(i) && i >= 0 && i < d01.unidades.length));
-    }
-} catch (erro) {
-    document.getElementById("aviso-armazenamento").textContent = "O armazenamento local não está disponível. As marcações podem desaparecer ao atualizar a página.";
+let codigoAtual = "D01";
+const marcacoes = {};
+let avisoFalha = false;
+for (const codigo of Object.keys(disciplinas)) {
+  const chave = `matematica-${codigo.toLowerCase()}-progresso-v1`;
+  try {
+    const dados = JSON.parse(localStorage.getItem(chave) || "[]");
+    marcacoes[codigo] = new Set(Array.isArray(dados) ? dados.filter(i => Number.isInteger(i) && i >= 0 && i < etapas[codigo].length) : []);
+  } catch (_) { marcacoes[codigo] = new Set(); avisoFalha = true; }
 }
-
 function mostrarAreas() {
-    painel.hidden = true;
-    pagina.hidden = true;
-    grade.hidden = false;
-    grade.style.display = "";
+  painel.hidden = true; pagina.hidden = true; grade.hidden = false; grade.style.display = "";
 }
 function mostrarLista(chave) {
-    const area = areasMatematica[chave];
-    if (!area) return;
-    areaAtual = chave;
-    titulo.textContent = area.titulo;
-    lista.replaceChildren();
-
-    area.disciplinas.forEach(disciplina => {
-        const item = document.createElement("li");
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "disciplina-link";
-        botao.textContent = disciplina;
-        if (disciplina.startsWith("D01 —")) {
-            botao.addEventListener("click", mostrarD01);
-        } else if (disciplina.startsWith("D02 —")) {
-            botao.addEventListener("click", mostrarD02);
-        } else if (disciplina.startsWith("D03 —")) {
-            botao.addEventListener("click", mostrarD03);
-        } else if (disciplina.startsWith("D04 —")) {
-            botao.addEventListener("click", mostrarD04);
-        } else {
-            botao.disabled = true;
-            botao.title = "Página em preparação";
-        }
-        item.appendChild(botao);
-        lista.appendChild(item);
-    });
-
-    grade.hidden = true;
-    grade.style.display = "none";
-    pagina.hidden = true;
-    painel.hidden = false;
+  const area = areasMatematica[chave]; if (!area) return;
+  areaAtual = chave;
+  document.getElementById("titulo-area").textContent = area.titulo;
+  lista.replaceChildren();
+  for (const nome of area.disciplinas) {
+    const item = document.createElement("li");
+    const botao = document.createElement("button");
+    botao.type = "button"; botao.className = "disciplina-link"; botao.textContent = nome;
+    const codigo = nome.slice(0,3);
+    if (disciplinas[codigo]) botao.addEventListener("click", () => mostrarDisciplina(codigo));
+    else { botao.disabled = true; botao.title = "Página em preparação"; }
+    item.appendChild(botao); lista.appendChild(item);
+  }
+  grade.hidden = true; grade.style.display = "none"; pagina.hidden = true; painel.hidden = false;
+}
+function horasConcluidas(codigo, modulo = null) {
+  return etapas[codigo].reduce((soma, unidade, i) => soma +
+    (marcacoes[codigo].has(i) && (!modulo || unidade.modulo === modulo) ? unidade.horas : 0), 0);
+}
+function barraProgresso(pai, titulo, horas, total) {
+  const linha = document.createElement("div"); linha.className = "linha-progresso";
+  const rotulo = document.createElement("strong"); rotulo.textContent = titulo;
+  const valor = document.createElement("span");
+  valor.textContent = `${horas}h / ${total}h — ${(100 * horas / total).toLocaleString("pt-BR", {maximumFractionDigits:2})}%`;
+  linha.append(rotulo,valor);
+  const trilho = document.createElement("div"); trilho.className = "trilho-progresso";
+  const preenchimento = document.createElement("div"); preenchimento.className = "preenchimento-progresso";
+  preenchimento.style.width = `${100 * horas / total}%`;
+  trilho.appendChild(preenchimento); pai.append(linha,trilho);
 }
 function atualizarProgresso() {
-    const hD01 = d01.unidades.reduce((soma,u,i) => soma+(concluidas.has(i)?u.horas:0),0);
-    const hD02 = etapasD02.reduce((soma,u,i) => soma+(concluidasD02.has(i)?u.horas:0),0);
-    const hD02M1 = etapasD02.reduce((soma,u,i) => soma+(concluidasD02.has(i)&&u.modulo==="M1"?u.horas:0),0);
-    const hD02M2 = hD02-hD02M1;
-    const hD03 = etapasD03.reduce((soma,u,i) => soma+(concluidasD03.has(i)?u.horas:0),0);
-    const hD03M5 = etapasD03.reduce((soma,u,i) => soma+(concluidasD03.has(i)&&u.modulo==="M5"?u.horas:0),0);
-    const hD03M6 = hD03-hD03M5;
-    const hD04 = d04.unidades.reduce((soma,u,i) => soma+(concluidasD04.has(i)?u.horas:0),0);
-    const atual = disciplinaAtual==="D01" ? hD01 : disciplinaAtual==="D02" ? hD02 : disciplinaAtual==="D03" ? hD03 : hD04;
-    const total = disciplinaAtual==="D01" ? 60 : disciplinaAtual==="D02" ? 96 : disciplinaAtual==="D03" ? 72 : 60;
-    const formato = (horas, carga) => `${horas}h / ${carga}h — ${(100*horas/carga).toLocaleString("pt-BR",{maximumFractionDigits:2})}%`;
-    const set = (id, horas, carga) => {
-        document.getElementById("valor-"+id).textContent = formato(horas,carga);
-        document.getElementById("barra-"+id).style.width = `${100*horas/carga}%`;
-    };
-    set("disciplina",atual,total);
-    set("modulo",hD01+hD02M1,108);
-    set("m2",hD02M2+hD04,108);
-    set("m5",hD03M5,108);
-    set("m6",hD03M6,108);
-    set("geral",hD01+hD02+hD03+hD04,CH_TOTAL);
+  const pai = document.getElementById("painel-progresso"); pai.replaceChildren();
+  const disciplina = disciplinas[codigoAtual];
+  barraProgresso(pai, `Disciplina ${codigoAtual}`, horasConcluidas(codigoAtual), disciplina.horas);
+  const modulos = [...new Set(etapas[codigoAtual].map(u => u.modulo))];
+  for (const modulo of modulos) {
+    const total = MODULOS_132.has(modulo) ? 132 : 108;
+    const feitas = Object.keys(disciplinas).reduce((soma,codigo) => soma + horasConcluidas(codigo,modulo),0);
+    barraProgresso(pai, `Módulo ${modulo}`, feitas, total);
+  }
+  const geral = Object.keys(disciplinas).reduce((soma,codigo) => soma + horasConcluidas(codigo),0);
+  barraProgresso(pai,"Formação completa",geral,TOTAL_HORAS);
 }
-function mostrarD01() {
-    disciplinaAtual = "D01";
-    document.getElementById("nota-unidades").textContent = "Marque cada unidade temática após concluí-la.";
-    document.getElementById("linha-m1").hidden = false;
-    document.getElementById("linha-m2").hidden = true;
-    document.getElementById("linha-m5").hidden = true;
-    document.getElementById("linha-m6").hidden = true;
-    document.querySelector("#pagina-disciplina .linha-progresso strong").textContent = "Disciplina D01";
-    document.getElementById("aviso-armazenamento").textContent = "As marcações ficam salvas somente neste navegador, sem autenticação ou sincronização.";
-    document.querySelector(".nota-progresso").textContent = "O progresso do M1 inclui D01 e as unidades de D02 atribuídas ao M1. O progresso geral soma as horas concluídas em D01, D02, D03 e D04.";
-    document.getElementById("titulo-disciplina").textContent = `${d01.codigo} — ${d01.nome}`;
-    document.getElementById("metadados-disciplina").textContent = `${d01.area} • ${d01.horas}h • ${d01.modulo}`;
-    document.getElementById("ementa-disciplina").textContent = d01.ementa;
-    document.getElementById("orientacao-disciplina").textContent = d01.orientacao;
-    document.getElementById("bibliografia-disciplina").textContent = d01.bibliografia;
-    document.getElementById("pratica-disciplina").textContent = d01.pratica;
-
-    const container = document.getElementById("lista-unidades");
-    container.replaceChildren();
-    d01.unidades.forEach((unidade, indice) => {
-        const linha = document.createElement("div");
-        linha.className = "unidade-tematica";
-        const rotulo = document.createElement("label");
-        const caixa = document.createElement("input");
-        caixa.type = "checkbox";
-        caixa.checked = concluidas.has(indice);
-        const descricao = document.createElement("span");
-        descricao.textContent = unidade.titulo;
-        caixa.addEventListener("change", () => {
-            if (caixa.checked) concluidas.add(indice);
-            else concluidas.delete(indice);
-            try {
-                localStorage.setItem(CHAVE_D01, JSON.stringify([...concluidas]));
-            } catch (erro) {
-                document.getElementById("aviso-armazenamento").textContent =
-                    "Não foi possível salvar as marcações neste navegador.";
-            }
-            atualizarProgresso();
-        });
-        rotulo.append(caixa, descricao);
-        const horas = document.createElement("span");
-        horas.className = "horas-unidade";
-        horas.textContent = unidade.horas + "h";
-        linha.append(rotulo, horas);
-        container.appendChild(linha);
+function mostrarDisciplina(codigo) {
+  codigoAtual = codigo;
+  const disciplina = disciplinas[codigo];
+  document.getElementById("titulo-disciplina").textContent = `${codigo} — ${disciplina.nome}`;
+  document.getElementById("metadados-disciplina").textContent = `${disciplina.area} • ${disciplina.horas}h • ${[...new Set(etapas[codigo].map(u=>u.modulo))].join(" e ")}`;
+  for (const campo of ["ementa","orientacao","bibliografia","pratica"])
+    document.getElementById(campo + "-disciplina").textContent = disciplina[campo];
+  const container = document.getElementById("lista-unidades"); container.replaceChildren();
+  etapas[codigo].forEach((unidade,indice) => {
+    const linha = document.createElement("div"); linha.className = "unidade-tematica";
+    const rotulo = document.createElement("label");
+    const caixa = document.createElement("input"); caixa.type = "checkbox"; caixa.checked = marcacoes[codigo].has(indice);
+    const descricao = document.createElement("span"); descricao.textContent = unidade.titulo;
+    caixa.addEventListener("change", () => {
+      if (caixa.checked) marcacoes[codigo].add(indice); else marcacoes[codigo].delete(indice);
+      try { localStorage.setItem(`matematica-${codigo.toLowerCase()}-progresso-v1`,JSON.stringify([...marcacoes[codigo]])); }
+      catch (_) { document.getElementById("aviso-armazenamento").textContent = "Não foi possível salvar as marcações neste navegador."; }
+      atualizarProgresso();
     });
-    atualizarProgresso();
-    grade.hidden = true;
-    grade.style.display = "none";
-    painel.hidden = true;
-    pagina.hidden = false;
+    rotulo.append(caixa,descricao);
+    const horas = document.createElement("span"); horas.className = "horas-unidade";
+    horas.textContent = `${unidade.horas}h · ${unidade.modulo}`;
+    linha.append(rotulo,horas); container.appendChild(linha);
+  });
+  if (avisoFalha) document.getElementById("aviso-armazenamento").textContent = "Não foi possível ler algumas marcações armazenadas neste navegador.";
+  atualizarProgresso();
+  grade.hidden = true; grade.style.display = "none"; painel.hidden = true; pagina.hidden = false;
 }
-function mostrarD02() {
-    disciplinaAtual = "D02";
-    document.getElementById("nota-unidades").textContent = "A terceira unidade está dividida em etapas de 10h no M1 e 12h no M2, respeitando a matriz curricular.";
-    document.getElementById("linha-m1").hidden = false;
-    document.getElementById("linha-m2").hidden = false;
-    document.getElementById("linha-m5").hidden = true;
-    document.getElementById("linha-m6").hidden = true;
-    document.querySelector("#pagina-disciplina .linha-progresso strong").textContent = "Disciplina D02";
-    document.getElementById("titulo-disciplina").textContent = `${d02.codigo} — ${d02.nome}`;
-    document.getElementById("metadados-disciplina").textContent = `${d02.area} • ${d02.horas}h • M1 (48h) e M2 (48h)`;
-    document.getElementById("ementa-disciplina").textContent = d02.ementa;
-    document.getElementById("orientacao-disciplina").textContent = d02.orientacao;
-    document.getElementById("bibliografia-disciplina").textContent = d02.bibliografia;
-    document.getElementById("pratica-disciplina").textContent = d02.pratica;
-    document.querySelector(".nota-progresso").textContent = "O M1 soma D01 e as 48h iniciais de D02; o M2 recebe as 48h finais de D02. O progresso geral soma D01, D02 e D03.";
-    document.getElementById("aviso-armazenamento").textContent = "As marcações ficam salvas somente neste navegador, sem autenticação ou sincronização.";
-    const container = document.getElementById("lista-unidades");
-    container.replaceChildren();
-    etapasD02.forEach((unidade, indice) => {
-        const linha = document.createElement("div"); linha.className = "unidade-tematica";
-        const rotulo = document.createElement("label");
-        const caixa = document.createElement("input"); caixa.type="checkbox"; caixa.checked=concluidasD02.has(indice);
-        const descricao = document.createElement("span"); descricao.textContent = unidade.titulo;
-        caixa.addEventListener("change", () => {
-            if (caixa.checked) concluidasD02.add(indice); else concluidasD02.delete(indice);
-            try { localStorage.setItem(CHAVE_D02,JSON.stringify([...concluidasD02])); }
-            catch (_) { document.getElementById("aviso-armazenamento").textContent="Não foi possível salvar as marcações neste navegador."; }
-            atualizarProgresso();
-        });
-        rotulo.append(caixa,descricao);
-        const horas=document.createElement("span"); horas.className="horas-unidade"; horas.textContent=`${unidade.horas}h · ${unidade.modulo}`;
-        linha.append(rotulo,horas); container.appendChild(linha);
-    });
-    atualizarProgresso();
-    grade.hidden=true; grade.style.display="none"; painel.hidden=true; pagina.hidden=false;
-}
-function mostrarD03() {
-    disciplinaAtual = "D03";
-    document.getElementById("nota-unidades").textContent = "A terceira unidade está dividida em etapas de 10h no M5 e 10h no M6, respeitando a matriz curricular.";
-    document.getElementById("linha-m2").hidden = true;
-    document.getElementById("linha-m5").hidden = false;
-    document.getElementById("linha-m6").hidden = false;
-    // O primeiro indicador de módulo é o M1; ele não pertence a D03.
-    // Ocultá-lo evita mostrar um módulo não relacionado nesta página.
-    document.getElementById("linha-m1").hidden = true;
-    document.querySelector("#pagina-disciplina .linha-progresso strong").textContent = "Disciplina D03";
-    document.getElementById("titulo-disciplina").textContent = `${d03.codigo} — ${d03.nome}`;
-    document.getElementById("metadados-disciplina").textContent = `${d03.area} • ${d03.horas}h • M5 (36h) e M6 (36h)`;
-    document.getElementById("ementa-disciplina").textContent = d03.ementa;
-    document.getElementById("orientacao-disciplina").textContent = d03.orientacao;
-    document.getElementById("bibliografia-disciplina").textContent = d03.bibliografia;
-    document.getElementById("pratica-disciplina").textContent = d03.pratica;
-    document.querySelector(".nota-progresso").textContent = "D03 contribui com 36h para M5 e 36h para M6. O progresso geral inclui D01, D02, D03 e D04. Os demais conteúdos de M5 e M6 ainda não possuem marcadores.";
-    document.getElementById("aviso-armazenamento").textContent = "As marcações ficam salvas somente neste navegador, sem autenticação ou sincronização.";
-    const container = document.getElementById("lista-unidades");
-    container.replaceChildren();
-    etapasD03.forEach((unidade, indice) => {
-        const linha = document.createElement("div"); linha.className = "unidade-tematica";
-        const rotulo = document.createElement("label");
-        const caixa = document.createElement("input"); caixa.type="checkbox"; caixa.checked=concluidasD03.has(indice);
-        const descricao = document.createElement("span"); descricao.textContent = unidade.titulo;
-        caixa.addEventListener("change", () => {
-            if (caixa.checked) concluidasD03.add(indice); else concluidasD03.delete(indice);
-            try { localStorage.setItem(CHAVE_D03,JSON.stringify([...concluidasD03])); }
-            catch (_) { document.getElementById("aviso-armazenamento").textContent="Não foi possível salvar as marcações neste navegador."; }
-            atualizarProgresso();
-        });
-        rotulo.append(caixa,descricao);
-        const horas=document.createElement("span"); horas.className="horas-unidade"; horas.textContent=`${unidade.horas}h · ${unidade.modulo}`;
-        linha.append(rotulo,horas); container.appendChild(linha);
-    });
-    atualizarProgresso();
-    grade.hidden=true; grade.style.display="none"; painel.hidden=true; pagina.hidden=false;
-}
-function mostrarD04() {
-    disciplinaAtual = "D04";
-    document.getElementById("nota-unidades").textContent = "Marque cada unidade temática após concluí-la. Todas as unidades de D04 pertencem ao M2.";
-    document.getElementById("linha-m1").hidden = true;
-    document.getElementById("linha-m2").hidden = false;
-    document.getElementById("linha-m5").hidden = true;
-    document.getElementById("linha-m6").hidden = true;
-    document.querySelector("#pagina-disciplina .linha-progresso strong").textContent = "Disciplina D04";
-    document.getElementById("titulo-disciplina").textContent = `${d04.codigo} — ${d04.nome}`;
-    document.getElementById("metadados-disciplina").textContent = `${d04.area} • ${d04.horas}h • M2 (60h)`;
-    document.getElementById("ementa-disciplina").textContent = d04.ementa;
-    document.getElementById("orientacao-disciplina").textContent = d04.orientacao;
-    document.getElementById("bibliografia-disciplina").textContent = d04.bibliografia;
-    document.getElementById("pratica-disciplina").textContent = d04.pratica;
-    document.querySelector(".nota-progresso").textContent = "O M2 soma 48h de D02 e 60h de D04. O progresso geral considera D01, D02, D03 e D04.";
-    document.getElementById("aviso-armazenamento").textContent = "As marcações ficam salvas somente neste navegador, sem autenticação ou sincronização.";
-    const container = document.getElementById("lista-unidades");
-    container.replaceChildren();
-    d04.unidades.forEach((unidade, indice) => {
-        const linha = document.createElement("div"); linha.className = "unidade-tematica";
-        const rotulo = document.createElement("label");
-        const caixa = document.createElement("input"); caixa.type = "checkbox"; caixa.checked = concluidasD04.has(indice);
-        const descricao = document.createElement("span"); descricao.textContent = unidade.titulo;
-        caixa.addEventListener("change", () => {
-            if (caixa.checked) concluidasD04.add(indice); else concluidasD04.delete(indice);
-            try { localStorage.setItem(CHAVE_D04, JSON.stringify([...concluidasD04])); }
-            catch (_) { document.getElementById("aviso-armazenamento").textContent = "Não foi possível salvar as marcações neste navegador."; }
-            atualizarProgresso();
-        });
-        rotulo.append(caixa, descricao);
-        const horas = document.createElement("span"); horas.className = "horas-unidade"; horas.textContent = `${unidade.horas}h · M2`;
-        linha.append(rotulo, horas); container.appendChild(linha);
-    });
-    atualizarProgresso();
-    grade.hidden = true; grade.style.display = "none"; painel.hidden = true; pagina.hidden = false;
-}
-document.querySelectorAll(".cartao-area").forEach(cartao => {
-    cartao.addEventListener("click", () => mostrarLista(cartao.dataset.area));
-});
-voltar.addEventListener("click", mostrarAreas);
-document.getElementById("voltar-lista").addEventListener("click", () => mostrarLista(areaAtual));
-
+document.querySelectorAll(".cartao-area").forEach(cartao =>
+  cartao.addEventListener("click", () => mostrarLista(cartao.dataset.area)));
+document.getElementById("voltar-areas").addEventListener("click",mostrarAreas);
+document.getElementById("voltar-lista").addEventListener("click",() => mostrarLista(areaAtual));
 </script>
 </body>
 </html>
