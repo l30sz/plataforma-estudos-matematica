@@ -149,6 +149,60 @@ h2 {
         grid-template-columns: 1fr;
     }
 }
+
+/* Página individual da disciplina: adições sem modificar os cartões existentes. */
+.pagina-disciplina {
+    position: relative;
+    max-width: 900px;
+    margin: 25px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 14px;
+    color: #243b53;
+    text-align: left;
+}
+.pagina-disciplina[hidden], .grade-areas[hidden] { display: none !important; }
+.pagina-disciplina p { max-width: none; font-size: 16px; }
+.pagina-disciplina h3 { font-size: 21px; }
+.bloco-disciplina {
+    padding: 20px;
+    margin: 18px 0;
+    background: white;
+    border: 1px solid #dbe5ec;
+    border-radius: 12px;
+}
+.bloco-disciplina h3 { margin-top: 0; }
+.metadados-disciplina, .nota-progresso { color: #52677a; }
+.nota-progresso { font-size: 14px !important; }
+.linha-progresso {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 7px;
+    flex-wrap: wrap;
+}
+.trilho-progresso { height: 12px; border-radius: 999px; background: #e4ebf1; overflow: hidden; }
+.preenchimento-progresso { height: 100%; width: 0%; background: #247b71; transition: width .2s; }
+.unidade-tematica {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e3eaf0;
+}
+.unidade-tematica:last-child { border-bottom: 0; }
+.unidade-tematica label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; cursor: pointer; flex: 1; }
+.unidade-tematica input { margin-top: 4px; width: 18px; height: 18px; accent-color: #24618a; flex-shrink: 0; }
+.horas-unidade { white-space: nowrap; font-weight: bold; }
+.disciplina-link { font: inherit; background: transparent; border: none; color: #175d89; cursor: pointer; text-align: left; text-decoration: underline; padding: 3px; }
+.disciplina-link:disabled { color: #52677a; cursor: default; text-decoration: none; }
+.disciplina-link:focus-visible { outline: 3px solid #1769aa; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .pagina-disciplina { padding: 16px; }
+    .unidade-tematica { gap: 8px; }
+}
+
 </style>
 </head>
 <body>
@@ -225,6 +279,35 @@ h2 {
         </button>
     </div>
 
+    <article id="pagina-disciplina" class="pagina-disciplina" hidden>
+        <button type="button" id="voltar-lista" class="botao-voltar">Voltar à lista de disciplinas</button>
+        <h2 id="titulo-disciplina"></h2>
+        <p id="metadados-disciplina" class="metadados-disciplina"></p>
+
+        <section class="bloco-disciplina" aria-label="Progresso de estudos">
+            <h3>Acompanhamento do autoestudo</h3>
+            <div class="linha-progresso"><strong>Disciplina D01</strong><span id="valor-disciplina">0h / 60h — 0%</span></div>
+            <div class="trilho-progresso"><div id="barra-disciplina" class="preenchimento-progresso"></div></div>
+            <div class="linha-progresso"><strong>Módulo M1</strong><span id="valor-modulo">0h / 108h — 0%</span></div>
+            <div class="trilho-progresso"><div id="barra-modulo" class="preenchimento-progresso"></div></div>
+            <div class="linha-progresso"><strong>Formação completa</strong><span id="valor-geral">0h / 2856h — 0%</span></div>
+            <div class="trilho-progresso"><div id="barra-geral" class="preenchimento-progresso"></div></div>
+            <p class="nota-progresso">Versão inicial: apenas D01 registra progresso. Os valores do módulo e da formação representam a contribuição das unidades concluídas de D01; as demais disciplinas ainda não são contabilizadas.</p>
+            <p class="nota-progresso" id="aviso-armazenamento">As marcações ficam salvas somente neste navegador, sem autenticação ou sincronização.</p>
+        </section>
+
+        <section class="bloco-disciplina"><h3>Ementa</h3><p id="ementa-disciplina"></p></section>
+        <section class="bloco-disciplina">
+            <h3>Unidades temáticas e distribuição da carga horária</h3>
+            <p class="nota-progresso">Marque uma unidade quando concluir o estudo do conteúdo. Cada unidade contribui com sua carga horária integral.</p>
+            <div id="lista-unidades"></div>
+        </section>
+        <section class="bloco-disciplina"><h3>Orientações pedagógicas e pré-requisitos</h3><p id="orientacao-disciplina"></p></section>
+        <section class="bloco-disciplina"><h3>Bibliografia recomendada</h3><p id="bibliografia-disciplina"></p></section>
+        <section class="bloco-disciplina"><h3>Videoaulas</h3><p>Espaço reservado para links de videoaulas selecionadas.</p></section>
+        <section class="bloco-disciplina"><h3>Exercícios e materiais complementares</h3><p>Espaço reservado para listas de exercícios e recursos complementares autorizados.</p><p id="pratica-disciplina"></p></section>
+    </article>
+
 </section>
 
 <script>
@@ -295,36 +378,121 @@ const areasMatematica = {
     }
 };
 
+const d01 = {"codigo": "D01", "nome": "Fundamentos de Matemática", "area": "Fundamentos da Matemática", "modulo": "M1", "horas": 60, "ementa": "linguagem e notação matemática; conjuntos e operações; relações e produto cartesiano; funções e suas propriedades; relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis; cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração.", "bibliografia": "Daniel C. Isaksen, Introdução à Teoria dos Conjuntos (quando disponível em edição em português); Elon Lages Lima, Curso de Análise, vol. 1 (capítulos iniciais, leitura orientada); Richard Hammack, Book of Proof (material complementar em inglês, gratuito).", "pratica": "GeoGebra: diagramas de conjuntos, relações e funções; planilha para explorar conjuntos finitos e padrões. Uso ilustrativo, não substitui a argumentação escrita.", "orientacao": "Disciplina de linguagem e estruturas básicas, não substitui D03. Antes de provas formais, praticar definições, exemplos e contraexemplos; retomar conjuntos, funções e quantificadores ao longo de todo o percurso.", "unidades": [{"titulo": "Linguagem e notação matemática; conjuntos e operações", "horas": 12}, {"titulo": "Relações e produto cartesiano; funções e suas propriedades", "horas": 14}, {"titulo": "Relações de equivalência e de ordem; conjuntos finitos, infinitos e enumeráveis", "horas": 16}, {"titulo": "Cardinalidade em nível introdutório; leitura de definições, proposições e exemplos; distinção entre definição, conjectura, teorema e demonstração", "horas": 18}]};
+const CH_TOTAL = 2856;
+const CH_M1 = 108;
+const CHAVE_D01 = "matematica-d01-progresso-v1";
 const grade = document.getElementById("grade-areas");
 const painel = document.getElementById("disciplinas-area");
 const titulo = document.getElementById("titulo-area");
 const lista = document.getElementById("lista-disciplinas");
 const voltar = document.getElementById("voltar-areas");
+const pagina = document.getElementById("pagina-disciplina");
+let areaAtual = "fundamentos";
+let concluidas = new Set();
 
-document.querySelectorAll(".cartao-area").forEach(cartao => {
-    cartao.addEventListener("click", () => {
-        const area = areasMatematica[cartao.dataset.area];
+try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE_D01) || "[]");
+    if (Array.isArray(dados)) {
+        concluidas = new Set(dados.filter(i => Number.isInteger(i) && i >= 0 && i < d01.unidades.length));
+    }
+} catch (erro) {
+    document.getElementById("aviso-armazenamento").textContent = "O armazenamento local não está disponível. As marcações podem desaparecer ao atualizar a página.";
+}
 
-        titulo.textContent = area.titulo;
-        lista.replaceChildren();
-
-        area.disciplinas.forEach(disciplina => {
-            const item = document.createElement("li");
-            item.textContent = disciplina;
-            lista.appendChild(item);
-        });
-
-        grade.hidden = true;
-        grade.style.display = "none";
-        painel.hidden = false;
-    });
-});
-
-voltar.addEventListener("click", () => {
+function mostrarAreas() {
     painel.hidden = true;
+    pagina.hidden = true;
     grade.hidden = false;
     grade.style.display = "";
+}
+function mostrarLista(chave) {
+    const area = areasMatematica[chave];
+    if (!area) return;
+    areaAtual = chave;
+    titulo.textContent = area.titulo;
+    lista.replaceChildren();
+
+    area.disciplinas.forEach(disciplina => {
+        const item = document.createElement("li");
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "disciplina-link";
+        botao.textContent = disciplina;
+        if (disciplina.startsWith("D01 —")) {
+            botao.addEventListener("click", mostrarD01);
+        } else {
+            botao.disabled = true;
+            botao.title = "Página em preparação";
+        }
+        item.appendChild(botao);
+        lista.appendChild(item);
+    });
+
+    grade.hidden = true;
+    grade.style.display = "none";
+    pagina.hidden = true;
+    painel.hidden = false;
+}
+function atualizarProgresso() {
+    const feitas = d01.unidades.reduce((soma, unidade, indice) =>
+        soma + (concluidas.has(indice) ? unidade.horas : 0), 0);
+    const formato = (horas, total) =>
+        `${horas}h / ${total}h — ${(100 * horas / total).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+    for (const [id, total] of [["disciplina", d01.horas], ["modulo", CH_M1], ["geral", CH_TOTAL]]) {
+        document.getElementById("valor-" + id).textContent = formato(feitas, total);
+        document.getElementById("barra-" + id).style.width = `${100 * feitas / total}%`;
+    }
+}
+function mostrarD01() {
+    document.getElementById("titulo-disciplina").textContent = `${d01.codigo} — ${d01.nome}`;
+    document.getElementById("metadados-disciplina").textContent = `${d01.area} • ${d01.horas}h • ${d01.modulo}`;
+    document.getElementById("ementa-disciplina").textContent = d01.ementa;
+    document.getElementById("orientacao-disciplina").textContent = d01.orientacao;
+    document.getElementById("bibliografia-disciplina").textContent = d01.bibliografia;
+    document.getElementById("pratica-disciplina").textContent = d01.pratica;
+
+    const container = document.getElementById("lista-unidades");
+    container.replaceChildren();
+    d01.unidades.forEach((unidade, indice) => {
+        const linha = document.createElement("div");
+        linha.className = "unidade-tematica";
+        const rotulo = document.createElement("label");
+        const caixa = document.createElement("input");
+        caixa.type = "checkbox";
+        caixa.checked = concluidas.has(indice);
+        const descricao = document.createElement("span");
+        descricao.textContent = unidade.titulo;
+        caixa.addEventListener("change", () => {
+            if (caixa.checked) concluidas.add(indice);
+            else concluidas.delete(indice);
+            try {
+                localStorage.setItem(CHAVE_D01, JSON.stringify([...concluidas]));
+            } catch (erro) {
+                document.getElementById("aviso-armazenamento").textContent =
+                    "Não foi possível salvar as marcações neste navegador.";
+            }
+            atualizarProgresso();
+        });
+        rotulo.append(caixa, descricao);
+        const horas = document.createElement("span");
+        horas.className = "horas-unidade";
+        horas.textContent = unidade.horas + "h";
+        linha.append(rotulo, horas);
+        container.appendChild(linha);
+    });
+    atualizarProgresso();
+    grade.hidden = true;
+    grade.style.display = "none";
+    painel.hidden = true;
+    pagina.hidden = false;
+}
+document.querySelectorAll(".cartao-area").forEach(cartao => {
+    cartao.addEventListener("click", () => mostrarLista(cartao.dataset.area));
 });
+voltar.addEventListener("click", mostrarAreas);
+document.getElementById("voltar-lista").addEventListener("click", () => mostrarLista(areaAtual));
+
 </script>
 </body>
 </html>
