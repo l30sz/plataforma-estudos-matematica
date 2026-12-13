@@ -20,11 +20,7 @@ h2 {
   line-height: 1.6;
   max-width: 800px;
 }
-p {
-  font-size: 18px;
-  line-height: 1.6;
-  max-width: 800px;
-}
+
 .painel-matematica {
     position: relative;
     min-height: 450px;
@@ -51,6 +47,107 @@ p {
     color: #243b53;
     margin-bottom: 30px;
 }
+  .painel-descricao {
+    position: relative;
+    text-align: center;
+    color: #243b53;
+    font-size: 18px;
+    margin-bottom: 35px;
+}
+
+.grade-areas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    position: relative;
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+.cartao-area {
+    font-family: inherit;
+    background: transparent;
+    border: 3px solid #24618a;
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    cursor: pointer;
+    color: #173b58;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.cartao-area:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(36, 97, 138, 0.25);
+}
+
+
+.cartao-area:focus-visible,
+.botao-voltar:focus-visible {
+    outline: 3px solid #1769aa;
+    outline-offset: 3px;
+}
+
+.icone-area {
+    display: block;
+    font-size: 38px;
+    color: #24618a;
+    margin-bottom: 12px;
+}
+
+.cartao-area h3 {
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.cartao-area p {
+    margin: 0;
+    font-size: 14px;
+    color: #52677a;
+}
+
+.disciplinas-area {
+    position: relative;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 14px;
+    color: #243b53;
+}
+
+.disciplinas-area[hidden] {
+    display: none;
+}
+
+.disciplinas-area ul {
+    text-align: left;
+    line-height: 1.9;
+}
+
+.botao-voltar {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #24618a;
+    color: white;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .grade-areas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+@media (max-width: 600px) {
+    .grade-areas {
+        grid-template-columns: 1fr;
+    }
 </style>
 </head>
 <body>
@@ -126,104 +223,6 @@ p {
             Voltar às áreas
         </button>
     </div>
-
-.painel-descricao {
-    position: relative;
-    text-align: center;
-    color: #243b53;
-    font-size: 18px;
-    margin-bottom: 35px;
-}
-
-.grade-areas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
-    position: relative;
-    max-width: 1150px;
-    margin: 0 auto;
-}
-
-.cartao-area {
-    font-family: inherit;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(40, 70, 100, 0.15);
-    border-radius: 14px;
-    padding: 28px 18px;
-    text-align: center;
-    cursor: pointer;
-    color: #243b53;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.cartao-area:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
-}
-
-.cartao-area:focus-visible,
-.botao-voltar:focus-visible {
-    outline: 3px solid #1769aa;
-    outline-offset: 3px;
-}
-
-.icone-area {
-    display: block;
-    font-size: 38px;
-    color: #24618a;
-    margin-bottom: 12px;
-}
-
-.cartao-area h3 {
-    font-size: 19px;
-    margin: 0 0 10px;
-}
-
-.cartao-area p {
-    margin: 0;
-    font-size: 14px;
-    color: #52677a;
-}
-
-.disciplinas-area {
-    position: relative;
-    max-width: 850px;
-    margin: 25px auto;
-    padding: 30px;
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 14px;
-    color: #243b53;
-}
-
-.disciplinas-area[hidden] {
-    display: none;
-}
-
-.disciplinas-area ul {
-    text-align: left;
-    line-height: 1.9;
-}
-
-.botao-voltar {
-    padding: 12px 22px;
-    border: none;
-    border-radius: 8px;
-    background: #24618a;
-    color: white;
-    cursor: pointer;
-}
-
-@media (max-width: 900px) {
-    .grade-areas {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .grade-areas {
-        grid-template-columns: 1fr;
-    }
 
     .painel-matematica {
         padding: 30px 15px;
