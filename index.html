@@ -25,6 +25,32 @@ p {
   line-height: 1.6;
   max-width: 800px;
 }
+.painel-matematica {
+    position: relative;
+    min-height: 450px;
+    padding: 40px 30px;
+    overflow: hidden;
+    isolation: isolate;
+    text-align: center;
+}
+
+.painel-matematica::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("Imagem 1.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.15;
+    z-index: -1;
+}
+
+.painel-matematica h2 {
+    position: relative;
+    color: #243b53;
+    margin-bottom: 30px;
+}
 </style>
 </head>
 <body>
