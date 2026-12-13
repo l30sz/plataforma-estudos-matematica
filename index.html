@@ -63,8 +63,273 @@ p {
   <h1>Plataforma de Estudos de Matemática</h1>
   <h2>Bem-vindo à plataforma de estudos!</h2>
   <P>Esta plataforma foi criada para quem ama matemática e deseja estudá-la com autonomia e profundidade.<br> Aqui você encontrará um percurso estruturado, materiais selecionados e videoaulas que apoiam o estudo independente. Como disse Georg Cantor, a essência da matemática está na sua liberdade.</P>
+
 <section class="painel-matematica">
-<h2>Painel-Matemática</h2>
+
+    <h2>Áreas da Matemática</h2>
+
+    <p class="painel-descricao">
+        Explore as grandes áreas da Matemática e
+        suas disciplinas obrigatórias.
+    </p>
+
+    <div class="grade-areas" id="grade-areas">
+
+        <button class="cartao-area" data-area="fundamentos">
+            <span class="icone-area">∈</span>
+            <h3>Fundamentos da Matemática</h3>
+            <p>3 disciplinas</p>
+        </button>
+
+        <button class="cartao-area" data-area="algebra">
+            <span class="icone-area">∑</span>
+            <h3>Álgebra e Teoria dos Números</h3>
+            <p>6 disciplinas</p>
+        </button>
+
+        <button class="cartao-area" data-area="geometria">
+            <span class="icone-area">△</span>
+            <h3>Geometria</h3>
+            <p>4 disciplinas</p>
+        </button>
+
+        <button class="cartao-area" data-area="calculo">
+            <span class="icone-area">∫</span>
+            <h3>Cálculo e Equações Diferenciais</h3>
+            <p>6 disciplinas</p>
+        </button>
+
+        <button class="cartao-area" data-area="analise">
+            <span class="icone-area">∞</span>
+            <h3>Análise Matemática</h3>
+            <p>5 disciplinas</p>
+        </button>
+
+        <button class="cartao-area" data-area="topologia">
+            <span class="icone-area">⊂</span>
+            <h3>Topologia</h3>
+            <p>2 disciplinas</p>
+        </button>
+
+        <button class="cartao-area" data-area="discreta">
+            <span class="icone-area">⊕</span>
+            <h3>Matemática Discreta, Probabilidade e Estatística</h3>
+            <p>3 disciplinas</p>
+        </button>
+
+    </div>
+
+    <div id="disciplinas-area" class="disciplinas-area" hidden>
+        <h3 id="titulo-area"></h3>
+        <ul id="lista-disciplinas"></ul>
+        <button id="voltar-areas" class="botao-voltar">
+            Voltar às áreas
+        </button>
+    </div>
+
+.painel-descricao {
+    position: relative;
+    text-align: center;
+    color: #243b53;
+    font-size: 18px;
+    margin-bottom: 35px;
+}
+
+.grade-areas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    position: relative;
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+.cartao-area {
+    font-family: inherit;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(40, 70, 100, 0.15);
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    cursor: pointer;
+    color: #243b53;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cartao-area:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
+}
+
+.cartao-area:focus-visible,
+.botao-voltar:focus-visible {
+    outline: 3px solid #1769aa;
+    outline-offset: 3px;
+}
+
+.icone-area {
+    display: block;
+    font-size: 38px;
+    color: #24618a;
+    margin-bottom: 12px;
+}
+
+.cartao-area h3 {
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.cartao-area p {
+    margin: 0;
+    font-size: 14px;
+    color: #52677a;
+}
+
+.disciplinas-area {
+    position: relative;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 14px;
+    color: #243b53;
+}
+
+.disciplinas-area[hidden] {
+    display: none;
+}
+
+.disciplinas-area ul {
+    text-align: left;
+    line-height: 1.9;
+}
+
+.botao-voltar {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #24618a;
+    color: white;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .grade-areas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .grade-areas {
+        grid-template-columns: 1fr;
+    }
+
+    .painel-matematica {
+        padding: 30px 15px;
+    }
+}
+
 </section>
+
+<script>
+const areasMatematica = {
+    fundamentos: {
+        titulo: "Fundamentos da Matemática",
+        disciplinas: [
+            "D01 — Fundamentos de Matemática",
+            "D02 — Matemática Elementar: Álgebra, Funções e Trigonometria",
+            "D03 — Lógica Matemática e Técnicas de Demonstração"
+        ]
+    },
+    algebra: {
+        titulo: "Álgebra e Teoria dos Números",
+        disciplinas: [
+            "D08 — Álgebra Linear I",
+            "D09 — Álgebra Linear II",
+            "D11 — Teoria Elementar dos Números",
+            "D12 — Teoria dos Grupos",
+            "D13 — Anéis e Corpos",
+            "D29 — Teoria de Galois"
+        ]
+    },
+    geometria: {
+        titulo: "Geometria",
+        disciplinas: [
+            "D04 — Geometria Elementar: Plana e Espacial",
+            "D05 — Geometria Analítica",
+            "D27 — Geometria Diferencial Elementar",
+            "D30 — Geometria Euclidiana Plana"
+        ]
+    },
+    calculo: {
+        titulo: "Cálculo e Equações Diferenciais",
+        disciplinas: [
+            "D06 — Cálculo Diferencial de Uma Variável",
+            "D07 — Cálculo Integral de Uma Variável",
+            "D14 — Cálculo Diferencial de Várias Variáveis",
+            "D15 — Cálculo Integral de Várias Variáveis",
+            "D16 — Cálculo Vetorial",
+            "D17 — Equações Diferenciais Ordinárias"
+        ]
+    },
+    analise: {
+        titulo: "Análise Matemática",
+        disciplinas: [
+            "D18 — Análise Real I",
+            "D19 — Análise Real II",
+            "D20 — Análise Complexa",
+            "D22 — Medida e Integração de Lebesgue",
+            "D23 — Análise em Rⁿ"
+        ]
+    },
+    topologia: {
+        titulo: "Topologia",
+        disciplinas: [
+            "D21 — Espaços Métricos e Topologia Métrica",
+            "D28 — Topologia Geral"
+        ]
+    },
+    discreta: {
+        titulo: "Matemática Discreta, Probabilidade e Estatística",
+        disciplinas: [
+            "D10 — Combinatória e Teoria dos Grafos",
+            "D24 — Probabilidade Matemática",
+            "D25 — Estatística Matemática"
+        ]
+    }
+};
+
+const grade = document.getElementById("grade-areas");
+const painel = document.getElementById("disciplinas-area");
+const titulo = document.getElementById("titulo-area");
+const lista = document.getElementById("lista-disciplinas");
+const voltar = document.getElementById("voltar-areas");
+
+document.querySelectorAll(".cartao-area").forEach(cartao => {
+    cartao.addEventListener("click", () => {
+        const area = areasMatematica[cartao.dataset.area];
+
+        titulo.textContent = area.titulo;
+        lista.replaceChildren();
+
+        area.disciplinas.forEach(disciplina => {
+            const item = document.createElement("li");
+            item.textContent = disciplina;
+            lista.appendChild(item);
+        });
+
+        grade.hidden = true;
+        grade.style.display = "none";
+        painel.hidden = false;
+    });
+});
+
+voltar.addEventListener("click", () => {
+    painel.hidden = true;
+    grade.hidden = false;
+    grade.style.display = "";
+});
+</script>
 </body>
 </html>
