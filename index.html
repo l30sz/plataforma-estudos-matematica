@@ -207,13 +207,42 @@ h2 {
 /* Barras dinâmicas para qualquer módulo da matriz */
 #painel-progresso .linha-progresso { margin-top: 16px; }
 #painel-progresso .trilho-progresso { margin-bottom: 12px; }
+
+/* Fluxograma e catálogo: adições isoladas, sem alterar páginas ou progresso existentes. */
+.menu-plataforma{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.menu-plataforma a{color:#175d89;text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px}
+.menu-plataforma a:hover,.menu-plataforma a:focus-visible{background:#e7f1f8;outline-offset:3px}
+#catalogo-disciplinas[hidden],#pagina-fluxograma[hidden],#aviso-fluxograma[hidden]{display:none!important}
+.pagina-nova{max-width:1300px;margin:22px auto;padding:22px;background:#fff;border:1px solid #dbe5ec;border-radius:14px;color:#243b53}
+.pagina-nova p{max-width:none;font-size:15px}.pagina-nova a{color:#175d89}
+.aviso-fluxo{grid-column:2 / 4;grid-row:3;align-self:start;max-width:none;margin:0;padding:16px 20px;border-left:4px solid #24618a;background:#edf5f9;border-radius:8px;text-align:left;font-size:15px}
+@media(max-width:900px){.aviso-fluxo{grid-column:1 / -1;grid-row:auto}}
+.tabela-rolagem{overflow-x:auto}.tabela-catalogo{width:100%;border-collapse:collapse;font-size:15px}.tabela-catalogo th,.tabela-catalogo td{padding:12px;text-align:left;border-bottom:1px solid #e1e9ef}.tabela-catalogo th{background:#edf4f8}.tabela-catalogo td:last-child{text-align:right;white-space:nowrap}
+.legenda-fluxo{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:12px 0}.legenda-fluxo span{display:inline-flex;gap:6px;align-items:center}.amostra{display:inline-block;width:12px;height:12px;border-radius:3px;background:#24618a}.amostra.anterior{background:#a86a17}.amostra.posterior{background:#16856c}
+.fluxo-rolagem{overflow:auto;border:1px solid #dbe5ec;border-radius:12px;background:#f5f8fb;padding:12px;max-height:80vh}
+.fluxo-canvas{position:relative;min-width:1250px;display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:12px;isolation:isolate}
+.fluxo-linhas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
+.ano-fluxo{min-width:0;position:relative;z-index:2}.ano-fluxo h3{margin:0 0 12px;text-align:center;background:#24618a;color:white;padding:13px 5px;border-radius:8px;font-size:16px}
+.modulo-fluxo{border:1px solid #cbdbe6;border-radius:10px;background:rgba(255,255,255,.96);padding:10px;margin:0 0 13px;box-shadow:0 2px 5px #173b5810}
+.modulo-fluxo h4{margin:0 0 8px;font-size:14px;color:#34576f}.modulo-fluxo small{font-weight:normal;color:#637b8b}
+.disc-fluxo{display:block;width:100%;text-align:left;background:#f1f6fa;color:#203f55;border:1px solid #bbcfdd;border-radius:7px;padding:9px 8px;margin:6px 0;cursor:pointer;font:inherit;font-size:12px;line-height:1.35;transition:opacity .2s,background .2s,border .2s}
+.disc-fluxo strong{display:block;font-size:13px}.disc-fluxo small{display:block;color:inherit;margin-top:3px}.disc-fluxo:hover,.disc-fluxo:focus-visible{outline:2px solid #24618a;outline-offset:1px}
+.fluxo-canvas.tem-selecao .disc-fluxo:not(.ativa):not(.antecessora):not(.sucessora){opacity:.38}
+.disc-fluxo.ativa{background:#d6eafa;border:2px solid #24618a;color:#153c5a;box-shadow:0 0 0 2px #24618a24}
+.disc-fluxo.antecessora{background:#fff0d7;border:2px solid #a86a17;color:#65400e}
+.disc-fluxo.sucessora{background:#daf3e8;border:2px solid #16856c;color:#115845}
+.fluxo-controles{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.fluxo-controles button{padding:9px 12px;border:1px solid #24618a;background:#fff;color:#24618a;border-radius:8px;cursor:pointer}
+#detalhe-selecao{font-size:14px;flex:1}
+@media(max-width:650px){.pagina-nova{padding:12px}.fluxo-rolagem{max-height:70vh}.menu-plataforma{gap:4px}.menu-plataforma a{font-size:14px}}
+
 </style>
 </head>
 <body>
   
-<nav>
-  <a href="#inicio">Início</a>
-  <a href="#disciplinas">Disciplinas</a>
+<nav class="menu-plataforma" aria-label="Navegação principal">
+  <a href="#inicio" id="menu-inicio">⌂ Início</a>
+  <a href="#disciplinas" id="menu-disciplinas">▤ Disciplinas</a>
+  <a href="#fluxograma" id="menu-fluxograma">⑂ Fluxograma das Disciplinas</a>
 </nav>
 
   <h1>Plataforma de Estudos de Matemática</h1>
@@ -273,7 +302,23 @@ h2 {
             <p>3 disciplinas</p>
         </button>
 
+    <div id="aviso-fluxograma" class="aviso-fluxo">Para conhecer a ordem recomendada de autoestudo e as relações de pré-requisitos, consulte o <a href="#fluxograma" class="link-fluxograma">Fluxograma das Disciplinas</a>.</div>
     </div>
+
+    <section id="catalogo-disciplinas" class="pagina-nova" hidden aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo">Disciplinas obrigatórias</h2>
+      <p>Esta formação reúne 29 disciplinas, totalizando 2.856 horas. Para identificar a ordem recomendada de autoestudo, consulte o <a href="#fluxograma" class="link-fluxograma">Fluxograma das Disciplinas</a>.</p>
+      <div class="tabela-rolagem"><table class="tabela-catalogo"><thead><tr><th>Código</th><th>Disciplina (abrir página)</th><th>Carga horária</th></tr></thead><tbody id="corpo-catalogo"></tbody></table></div>
+    </section>
+
+    <section id="pagina-fluxograma" class="pagina-nova" hidden aria-labelledby="titulo-fluxograma">
+      <h2 id="titulo-fluxograma">Fluxograma das Disciplinas</h2>
+      <p>Distribuição curricular dos 26 módulos em seis anos. Os módulos, as disciplinas e suas horas seguem exatamente a matriz aprovada. As linhas representam <strong>relações pedagógicas selecionadas</strong> a partir das orientações da matriz; não constituem uma lista exaustiva de pré-requisitos formais.</p>
+      <p><strong>Interação:</strong> clique uma vez na disciplina para destacar as conexões; clique novamente para abrir sua página. O mesmo código pode aparecer em dois módulos quando sua carga horária está dividida entre eles.</p>
+      <div class="legenda-fluxo"><span><i class="amostra"></i>Selecionada</span><span><i class="amostra anterior"></i>Pré-requisito anterior</span><span><i class="amostra posterior"></i>Disciplina posterior relacionada</span></div>
+      <div class="fluxo-controles"><button type="button" id="limpar-fluxo">Limpar seleção</button><span id="detalhe-selecao" aria-live="polite">Selecione uma disciplina para visualizar suas conexões.</span></div>
+      <div class="fluxo-rolagem" id="fluxo-rolagem" tabindex="0" aria-label="Fluxograma com rolagem horizontal"><div class="fluxo-canvas" id="fluxo-canvas"><svg class="fluxo-linhas" id="fluxo-linhas" aria-hidden="true"></svg></div></div>
+    </section>
 
     <div id="disciplinas-area" class="disciplinas-area" hidden>
         <h3 id="titulo-area"></h3>
@@ -466,6 +511,229 @@ document.querySelectorAll(".cartao-area").forEach(cartao =>
   cartao.addEventListener("click", () => mostrarLista(cartao.dataset.area)));
 document.getElementById("voltar-areas").addEventListener("click",mostrarAreas);
 document.getElementById("voltar-lista").addEventListener("click",() => mostrarLista(areaAtual));
+
+// Organização dos módulos copiada da primeira tabela da matriz curricular aprovada.
+const MATRIZ_MODULOS = [{"id": "M1", "items": [{"code": "D01", "hours": 60}, {"code": "D02", "hours": 48}]}, {"id": "M2", "items": [{"code": "D02", "hours": 48}, {"code": "D04", "hours": 60}]}, {"id": "M3", "items": [{"code": "D05", "hours": 72}, {"code": "D06", "hours": 36}]}, {"id": "M4", "items": [{"code": "D06", "hours": 72}, {"code": "D07", "hours": 36}]}, {"id": "M5", "items": [{"code": "D07", "hours": 72}, {"code": "D03", "hours": 36}]}, {"id": "M6", "items": [{"code": "D03", "hours": 36}, {"code": "D14", "hours": 72}]}, {"id": "M7", "items": [{"code": "D14", "hours": 72}, {"code": "D15", "hours": 36}]}, {"id": "M8", "items": [{"code": "D15", "hours": 108}]}, {"id": "M9", "items": [{"code": "D11", "hours": 108}]}, {"id": "M10", "items": [{"code": "D17", "hours": 72}, {"code": "D24", "hours": 60}]}, {"id": "M11", "items": [{"code": "D25", "hours": 60}, {"code": "D08", "hours": 72}]}, {"id": "M12", "items": [{"code": "D08", "hours": 36}, {"code": "D09", "hours": 72}]}, {"id": "M13", "items": [{"code": "D09", "hours": 36}, {"code": "D30", "hours": 72}]}, {"id": "M14", "items": [{"code": "D30", "hours": 36}, {"code": "D12", "hours": 72}]}, {"id": "M15", "items": [{"code": "D12", "hours": 36}, {"code": "D10", "hours": 72}]}, {"id": "M16", "items": [{"code": "D13", "hours": 108}]}, {"id": "M17", "items": [{"code": "D16", "hours": 108}]}, {"id": "M18", "items": [{"code": "D18", "hours": 108}]}, {"id": "M19", "items": [{"code": "D19", "hours": 108}]}, {"id": "M20", "items": [{"code": "D20", "hours": 108}]}, {"id": "M21", "items": [{"code": "D21", "hours": 108}]}, {"id": "M22", "items": [{"code": "D22", "hours": 108}]}, {"id": "M23", "items": [{"code": "D23", "hours": 108}]}, {"id": "M24", "items": [{"code": "D27", "hours": 108}]}, {"id": "M25", "items": [{"code": "D28", "hours": 108}]}, {"id": "M26", "items": [{"code": "D29", "hours": 108}]}];
+const ANOS_MODULOS = [[1,4],[5,8],[9,12],[13,16],[17,20],[21,26]];
+// Relações pedagógicas selecionadas, não uma lista oficial exaustiva.
+const CONEXOES_ORIENTATIVAS = [["D01", "D03"], ["D02", "D06"], ["D04", "D30"], ["D05", "D14"], ["D06", "D07"], ["D07", "D14"], ["D14", "D15"], ["D14", "D16"], ["D15", "D16"], ["D16", "D27"], ["D24", "D25"], ["D08", "D09"], ["D12", "D29"], ["D13", "D29"], ["D21", "D28"], ["D18", "D19"], ["D19", "D20"]];
+const catalogo = document.getElementById('catalogo-disciplinas');
+const fluxograma = document.getElementById('pagina-fluxograma');
+const avisoFluxo = document.getElementById('aviso-fluxograma');
+const fluxoCanvas = document.getElementById('fluxo-canvas');
+const fluxoLinhas = document.getElementById('fluxo-linhas');
+let selecaoFluxo = null;
+let origemDisciplina = 'areas';
+function esconderNovas(){catalogo.hidden=true;fluxograma.hidden=true;avisoFluxo.hidden=true;}
+const mostrarAreasAnterior = mostrarAreas;
+mostrarAreas = function(){esconderNovas();mostrarAreasAnterior();avisoFluxo.hidden=false;};
+const mostrarListaAnterior = mostrarLista;
+mostrarLista = function(chave){esconderNovas();origemDisciplina='area';mostrarListaAnterior(chave);};
+const mostrarDisciplinaAnterior = mostrarDisciplina;
+mostrarDisciplina = function(codigo){esconderNovas();origemDisciplina=fluxogramaOrigemPendente?'fluxograma':catalogoOrigemPendente?'catalogo':'area';fluxogramaOrigemPendente=false;catalogoOrigemPendente=false;mostrarDisciplinaAnterior(codigo);};
+let fluxogramaOrigemPendente=false,catalogoOrigemPendente=false;
+function mostrarCatalogo(){esconderNovas();painel.hidden=true;pagina.hidden=true;grade.hidden=true;grade.style.display='none';catalogo.hidden=false;}
+function mostrarFluxograma(){esconderNovas();painel.hidden=true;pagina.hidden=true;grade.hidden=true;grade.style.display='none';fluxograma.hidden=false;requestAnimationFrame(()=>{destacarFluxo();});}
+function abrirDoCatalogo(codigo){catalogoOrigemPendente=true;mostrarDisciplina(codigo);}
+function abrirDoFluxo(codigo){fluxogramaOrigemPendente=true;mostrarDisciplina(codigo);}
+function construirCatalogo(){
+ const corpo=document.getElementById('corpo-catalogo');
+ Object.keys(disciplinas).sort().forEach(codigo=>{
+  const tr=document.createElement('tr'),td1=document.createElement('td'),td2=document.createElement('td'),td3=document.createElement('td');
+  td1.textContent=codigo;td3.textContent=disciplinas[codigo].horas+'h';
+  const a=document.createElement('a');a.href='#disciplina-'+codigo.toLowerCase();a.textContent=disciplinas[codigo].nome;
+  a.addEventListener('click',e=>{e.preventDefault();abrirDoCatalogo(codigo);});
+  td2.appendChild(a);tr.append(td1,td2,td3);corpo.appendChild(tr);
+ });
+}
+function construirFluxograma(){
+ ANOS_MODULOS.forEach(([inicio,fim],indice)=>{
+  const col=document.createElement('div');col.className='ano-fluxo';
+  const titulo=document.createElement('h3');titulo.textContent=(indice+1)+'º ano';col.appendChild(titulo);
+  for(let n=inicio;n<=fim;n++){
+   const modulo=MATRIZ_MODULOS[n-1],box=document.createElement('div');box.className='modulo-fluxo';
+   const head=document.createElement('h4');head.textContent=modulo.id+' · '+modulo.items.reduce((a,x)=>a+x.hours,0)+'h';box.appendChild(head);
+   modulo.items.forEach(item=>{
+    const b=document.createElement('button');b.type='button';b.className='disc-fluxo';b.dataset.codigo=item.code;
+    b.innerHTML='<strong>'+item.code+'</strong>';
+    const nome=document.createElement('span');nome.textContent=disciplinas[item.code].nome;
+    const horas=document.createElement('small');horas.textContent=item.hours+'h neste módulo';b.append(nome,horas);
+    b.title='Clique para destacar conexões; clique novamente para abrir a disciplina';
+    b.addEventListener('click',()=>{if(selecaoFluxo===item.code){abrirDoFluxo(item.code);}else{selecaoFluxo=item.code;destacarFluxo();}});
+    box.appendChild(b);
+   });col.appendChild(box);
+  }fluxoCanvas.appendChild(col);
+ });
+}
+function destacarFluxo(){
+ const anteriores=new Set(CONEXOES_ORIENTATIVAS.filter(p=>p[1]===selecaoFluxo).map(p=>p[0]));
+ const posteriores=new Set(CONEXOES_ORIENTATIVAS.filter(p=>p[0]===selecaoFluxo).map(p=>p[1]));
+ fluxoCanvas.classList.toggle('tem-selecao',!!selecaoFluxo);
+ fluxoCanvas.querySelectorAll('.disc-fluxo').forEach(b=>{
+  b.classList.toggle('ativa',b.dataset.codigo===selecaoFluxo);
+  b.classList.toggle('antecessora',anteriores.has(b.dataset.codigo));
+  b.classList.toggle('sucessora',posteriores.has(b.dataset.codigo));
+  b.setAttribute('aria-pressed',String(b.dataset.codigo===selecaoFluxo));
+ });
+ const detalhe=document.getElementById('detalhe-selecao');
+ detalhe.textContent=selecaoFluxo?selecaoFluxo+' — '+disciplinas[selecaoFluxo].nome+' · anteriores: '+([...anteriores].join(', ')||'nenhum indicado')+' · posteriores: '+([...posteriores].join(', ')||'nenhum indicado')+'. Clique novamente para abrir.':'Selecione uma disciplina para visualizar suas conexões.';
+ desenharLinhas();
+}
+function desenharLinhas(){
+ fluxoLinhas.replaceChildren();
+ if(!selecaoFluxo||fluxograma.hidden)return;
+ const bounds=fluxoCanvas.getBoundingClientRect();
+ const width=fluxoCanvas.clientWidth,height=fluxoCanvas.clientHeight;
+ fluxoLinhas.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ fluxoLinhas.setAttribute('width',width);fluxoLinhas.setAttribute('height',height);
+ const svgNS='http://www.w3.org/2000/svg';
+ const rectLocal=el=>{const r=el.getBoundingClientRect();return {l:r.left-bounds.left,t:r.top-bounds.top,r:r.right-bounds.left,b:r.bottom-bounds.top,cx:(r.left+r.right)/2-bounds.left,cy:(r.top+r.bottom)/2-bounds.top};};
+ const buttons=[...fluxoCanvas.querySelectorAll('.disc-fluxo')];
+ const rects=buttons.map(rectLocal);
+ // A malha de roteamento considera TODOS os cartões como obstáculos.
+ // As conexões passam por corredores livres, jamais sobre seus nomes.
+ const step=8,cols=Math.ceil(width/step)+1,rows=Math.ceil(height/step)+1;
+ const blocked=new Uint8Array(cols*rows);
+ rects.forEach(r=>{
+  const l=Math.max(0,Math.floor((r.l-5)/step)),rr=Math.min(cols-1,Math.ceil((r.r+5)/step));
+  const t=Math.max(0,Math.floor((r.t-5)/step)),bb=Math.min(rows-1,Math.ceil((r.b+5)/step));
+  for(let y=t;y<=bb;y++)for(let x=l;x<=rr;x++)blocked[y*cols+x]=1;
+ });
+ const pairs=CONEXOES_ORIENTATIVAS.filter(p=>p.includes(selecaoFluxo));
+ // Evita excesso de linhas coincidentes ao selecionar várias relações.
+ const occupied=new Uint8Array(cols*rows);
+ function findRoute(start,end){
+  const sx=Math.max(0,Math.min(cols-1,Math.round(start.x/step)));
+  const sy=Math.max(0,Math.min(rows-1,Math.round(start.y/step)));
+  const ex=Math.max(0,Math.min(cols-1,Math.round(end.x/step)));
+  const ey=Math.max(0,Math.min(rows-1,Math.round(end.y/step)));
+  const startId=sy*cols+sx,endId=ey*cols+ex;
+  blocked[startId]=0;blocked[endId]=0;
+  const n=cols*rows;
+  const costs=new Float64Array(n*5);costs.fill(Infinity);
+  const parents=new Int32Array(n*5);parents.fill(-1);
+  const queue=[];
+  function push(id,dir,g){
+   const h=(Math.abs(id%cols-ex)+Math.abs(Math.floor(id/cols)-ey))*1.0;
+   const item={id,dir,g,f:g+h};queue.push(item);
+   let i=queue.length-1;while(i>0){const par=(i-1)>>1;if(queue[par].f<=item.f)break;queue[i]=queue[par];i=par;}queue[i]=item;
+  }
+  function pop(){const first=queue[0],last=queue.pop();if(queue.length){let i=0;while(true){let child=i*2+1;if(child>=queue.length)break;if(child+1<queue.length&&queue[child+1].f<queue[child].f)child++;if(last.f<=queue[child].f)break;queue[i]=queue[child];i=child;}queue[i]=last;}return first;}
+  costs[startId*5+4]=0;push(startId,4,0);
+  const dx=[1,-1,0,0],dy=[0,0,1,-1];
+  let finalState=-1,iterations=0;
+  while(queue.length&&iterations++<n*12){
+   const cur=pop(),state=cur.id*5+cur.dir;
+   if(cur.g>costs[state]+1e-8)continue;
+   if(cur.id===endId){finalState=state;break;}
+   const x=cur.id%cols,y=Math.floor(cur.id/cols);
+   for(let d=0;d<4;d++){
+    const nx=x+dx[d],ny=y+dy[d];if(nx<0||nx>=cols||ny<0||ny>=rows)continue;
+    const nid=ny*cols+nx;
+    if(blocked[nid]&&nid!==endId)continue;
+    const bend=cur.dir!==4&&cur.dir!==d?3.5:0;
+    // Prefere corredores próximos ao par de cartões e evita excursões
+    // que cruzem toda a extensão do fluxograma.
+    const corridorLeft=Math.min(sx,ex)-7,corridorRight=Math.max(sx,ex)+7;
+    const corridorTop=Math.min(sy,ey)-9,corridorBottom=Math.max(sy,ey)+9;
+    const awayX=Math.max(0,corridorLeft-nx,nx-corridorRight);
+    const awayY=Math.max(0,corridorTop-ny,ny-corridorBottom);
+    const cost=cur.g+1+bend+(occupied[nid]?2.5:0)+Math.min(15,(awayX+awayY)*.45);
+    const ns=nid*5+d;
+    if(cost<costs[ns]){costs[ns]=cost;parents[ns]=state;push(nid,d,cost);}
+   }
+  }
+  if(finalState<0)return null;
+  const route=[];let state=finalState;
+  while(state>=0){const id=Math.floor(state/5);route.push({x:(id%cols)*step,y:Math.floor(id/cols)*step,id});state=parents[state];}
+  route.reverse();
+  return route;
+ }
+ function anchor(r,side){
+  if(side==='right')return {border:{x:r.r,y:r.cy},outside:{x:r.r+22,y:r.cy}};
+  if(side==='left')return {border:{x:r.l,y:r.cy},outside:{x:r.l-22,y:r.cy}};
+  if(side==='top')return {border:{x:r.cx,y:r.t},outside:{x:r.cx,y:r.t-22}};
+  return {border:{x:r.cx,y:r.b},outside:{x:r.cx,y:r.b+22}};
+ }
+ const defs=document.createElementNS(svgNS,'defs');
+ [['seta-anterior','#a86a17'],['seta-posterior','#16856c']].forEach(([id,color])=>{
+  const marker=document.createElementNS(svgNS,'marker');
+  marker.setAttribute('id',id);marker.setAttribute('viewBox','0 0 10 10');marker.setAttribute('refX','9');marker.setAttribute('refY','5');marker.setAttribute('markerWidth','6');marker.setAttribute('markerHeight','6');marker.setAttribute('orient','auto-start-reverse');
+  const triangle=document.createElementNS(svgNS,'path');triangle.setAttribute('d','M 0 0 L 10 5 L 0 10 z');triangle.setAttribute('fill',color);marker.appendChild(triangle);defs.appendChild(marker);
+ });fluxoLinhas.appendChild(defs);
+ pairs.forEach(([a,b])=>{
+  const aa=buttons.filter(e=>e.dataset.codigo===a),bb=buttons.filter(e=>e.dataset.codigo===b);
+  if(!aa.length||!bb.length)return;
+  let best=null,dist=Infinity;
+  for(const x of aa)for(const y of bb){const r=rectLocal(x),q=rectLocal(y);const d=Math.abs(r.cx-q.cx)+Math.abs(r.cy-q.cy)*.4;if(d<dist){dist=d;best=[r,q];}}
+  const [r,q]=best;
+  // Origem e destino ancorados EXATAMENTE nas bordas dos cartões.
+  // Quando estão em colunas distintas, usa as laterais; na mesma coluna, o lado livre.
+  let sourceSide,targetSide;
+  if(q.cx>r.r+8){sourceSide='right';targetSide='left';}
+  else if(q.cx<r.l-8){sourceSide='left';targetSide='right';}
+  else{sourceSide='right';targetSide='right';}
+  const source=anchor(r,sourceSide),target=anchor(q,targetSide);
+  // A* com pontos de entrada livres e penalidade para afastamento.
+  // Caso a saída lateral esteja bloqueada, experimenta corredores acima/abaixo
+  // dos cartões, sem recorrer a uma linha que contorne a página inteira.
+  const attempts=[[source,target]];
+  for(const ss of ['right','left','top','bottom'])for(const ts of ['right','left','top','bottom']){
+   if(ss===sourceSide&&ts===targetSide)continue;
+   attempts.push([anchor(r,ss),anchor(q,ts)]);
+  }
+  let bestRoute=null,bestSource=source,bestTarget=target,bestScore=Infinity;
+  for(const [s0,t0] of attempts){
+   const candidate=findRoute(s0.outside,t0.outside);
+   if(!candidate)continue;
+   let length=0,bends=0;
+   for(let i=1;i<candidate.length;i++){
+    length+=Math.abs(candidate[i].x-candidate[i-1].x)+Math.abs(candidate[i].y-candidate[i-1].y);
+    if(i>1){const a=candidate[i-2],b=candidate[i-1],c=candidate[i];if((a.x!==b.x)!==(b.x!==c.x))bends++;}
+   }
+   const score=length+bends*16;
+   if(score<bestScore){bestScore=score;bestRoute=candidate;bestSource=s0;bestTarget=t0;}
+  }
+  if(!bestRoute)return;
+  bestRoute.forEach(p=>occupied[p.id]=1);
+  const points=[bestSource.border,bestSource.outside,...bestRoute,bestTarget.outside,bestTarget.border];
+  // Converte os pontos em segmentos ortogonais e remove mudanças redundantes.
+  const orth=[];
+  for(const p of points){
+   if(orth.length){const prev=orth[orth.length-1];
+    if(Math.abs(prev.x-p.x)>.1&&Math.abs(prev.y-p.y)>.1){
+     // Ajuste curto entre a borda do cartão e o corredor da malha.
+     orth.push({x:p.x,y:prev.y});
+    }
+   }
+   orth.push(p);
+  }
+  const clean=[];
+  for(const p of orth){if(clean.length&&Math.abs(clean[clean.length-1].x-p.x)<.1&&Math.abs(clean[clean.length-1].y-p.y)<.1)continue;clean.push(p);
+   while(clean.length>=3){const z=clean.length,[u,v,w]=clean.slice(-3);if((Math.abs(u.x-v.x)<.1&&Math.abs(v.x-w.x)<.1)||(Math.abs(u.y-v.y)<.1&&Math.abs(v.y-w.y)<.1))clean.splice(z-2,1);else break;}
+  }
+  const isPosterior=a===selecaoFluxo;
+  const path=document.createElementNS(svgNS,'path');
+  path.setAttribute('d',clean.map((p,i)=>(i?'L ':'M ')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' '));
+  path.setAttribute('fill','none');path.setAttribute('stroke',isPosterior?'#16856c':'#a86a17');
+  path.setAttribute('stroke-width','2.6');path.setAttribute('stroke-opacity','.95');path.setAttribute('stroke-dasharray','6 4');
+  path.setAttribute('stroke-linecap','square');path.setAttribute('stroke-linejoin','miter');
+  // A seta termina no cartão relacionado: pré-requisito (laranja), posterior (verde).
+  if(isPosterior)path.setAttribute('marker-end','url(#seta-posterior)');
+  else path.setAttribute('marker-start','url(#seta-anterior)');
+  fluxoLinhas.appendChild(path);
+ });
+}
+construirCatalogo();construirFluxograma();
+document.getElementById('menu-inicio').addEventListener('click',e=>{e.preventDefault();mostrarAreas();});
+document.getElementById('menu-disciplinas').addEventListener('click',e=>{e.preventDefault();mostrarCatalogo();});
+document.getElementById('menu-fluxograma').addEventListener('click',e=>{e.preventDefault();mostrarFluxograma();});
+document.querySelectorAll('.link-fluxograma').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();mostrarFluxograma();}));
+document.getElementById('limpar-fluxo').addEventListener('click',()=>{selecaoFluxo=null;destacarFluxo();});
+document.getElementById('voltar-lista').addEventListener('click',e=>{e.stopImmediatePropagation();if(origemDisciplina==='fluxograma')mostrarFluxograma();else if(origemDisciplina==='catalogo')mostrarCatalogo();else mostrarLista(areaAtual);},true);
+window.addEventListener('resize',()=>{if(!fluxograma.hidden)requestAnimationFrame(desenharLinhas);});
+mostrarAreas();
+
 </script>
 </body>
 </html>
