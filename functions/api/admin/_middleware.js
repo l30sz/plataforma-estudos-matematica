@@ -60,9 +60,8 @@ async function validarToken(token, env) {
     }
 
     const retorno = await fetch(
-        `${emissor}/cdn-cgi/access/certs`,
-        { redirect: "error" }
-    );
+    `${emissor}/cdn-cgi/access/certs`
+);
 
     if (!retorno.ok) {
         throw new Error("Certificados indisponiveis");
