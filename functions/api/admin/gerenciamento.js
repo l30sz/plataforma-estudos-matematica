@@ -1,4 +1,3 @@
-
 function resposta(dados, status = 200) {
     return new Response(JSON.stringify(dados), {
         status,
@@ -74,7 +73,20 @@ export async function onRequest(context) {
     try {
         let resultado;
 
-        if (acao === "recusar_solicitacao") {
+        if (acao === "aprovar_solicitacao") {
+
+            resultado = await env.DB.prepare(`
+                UPDATE solicitacoes_acesso
+                SET
+                    status = 'aprovada',
+                    data_decisao = CURRENT_TIMESTAMP,
+                    decidido_por = ?
+                WHERE id = ?
+                    AND status = 'pendente'
+                RETURNING id
+            `).bind(data.usuario.id, id).first();
+
+        } else if (acao === "recusar_solicitacao") {
 
             resultado = await env.DB.prepare(`
                 UPDATE solicitacoes_acesso
@@ -84,7 +96,8 @@ export async function onRequest(context) {
                     decidido_por = ?
                 WHERE id = ?
                     AND status = 'pendente'
-            `).bind(data.usuario.id, id).run();
+                RETURNING id
+            `).bind(data.usuario.id, id).first();
 
         } else if (
             acao === "suspender_usuario" ||
@@ -109,11 +122,12 @@ export async function onRequest(context) {
                     AND perfil = 'estudante'
                     AND status IN ('ativo', 'suspenso')
                     AND status <> ?
+                RETURNING id
             `).bind(
                 novoStatus,
                 id,
                 novoStatus
-            ).run();
+            ).first();
 
         } else {
             return resposta({
@@ -121,7 +135,7 @@ export async function onRequest(context) {
             }, 400);
         }
 
-        if (resultado.meta.changes !== 1) {
+        if (!resultado) {
             return resposta({
                 erro: "Registro inexistente ou operacao indisponivel"
             }, 409);
@@ -134,7 +148,30 @@ export async function onRequest(context) {
             atualizado_em: new Date().toISOString()
         });
 
-    } catch {
+    } catch (erro) {
+
+        const mensagem = String(erro.message || "");
+
+        const errosConhecidos = [
+            "Solicitacao nao pendente",
+            "Email nao verificado",
+            "Maioridade nao confirmada",
+            "Administrador nao autorizado",
+            "Email ja cadastrado",
+            "Limite de usuarios invalido",
+            "Limite de vagas atingido"
+        ];
+
+        const erroConhecido = errosConhecidos.find(
+            item => mensagem.includes(item)
+        );
+
+        if (erroConhecido) {
+            return resposta({
+                erro: erroConhecido
+            }, 409);
+        }
+
         return resposta({
             erro: "Nao foi possivel executar a operacao"
         }, 503);
