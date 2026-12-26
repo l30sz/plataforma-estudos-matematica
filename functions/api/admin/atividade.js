@@ -1,102 +1,13 @@
-
-function resposta(dados, status = 200) {
-    return new Response(JSON.stringify(dados), {
-        status,
-        headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "no-store",
-            "X-Content-Type-Options": "nosniff"
-        }
-    });
-}
-
-export async function onRequest(context) {
-    const { request, env, data } = context;
-
-    if (request.method !== "GET") {
-        return resposta({
-            erro: "Metodo nao permitido"
-        }, 405);
-    }
-
-    if (
-        !data.usuario ||
-        data.usuario.perfil !== "administrador" ||
-        data.usuario.status !== "ativo"
-    ) {
-        return resposta({
-            erro: "Acesso administrativo negado"
-        }, 403);
-    }
-
-    try {
-        const resultado = await env.DB.prepare(`
-            SELECT
-                u.id,
-                u.nome,
-                u.perfil,
-                u.status,
-                u.ultimo_acesso,
-
-                (
-                    SELECT COUNT(*)
-                    FROM registros_acesso r
-                    WHERE r.usuario_id = u.id
-                ) AS total_acessos,
-
-                COUNT(s.id) AS total_sessoes,
-
-                COALESCE(
-                    SUM(s.tempo_permanencia), 0
-                ) AS tempo_permanencia,
-
-                COALESCE(
-                    SUM(s.tempo_ativo), 0
-                ) AS tempo_ativo,
-
-                COALESCE(
-                    SUM(s.tempo_videoaulas), 0
-                ) AS tempo_videoaulas,
-
-                COALESCE(
-                    SUM(s.tempo_documentos), 0
-                ) AS tempo_documentos,
-
-                MAX(s.ultima_atividade)
-                    AS ultima_atividade
-
-            FROM usuarios u
-
-            LEFT JOIN sessoes_utilizacao s
-                ON s.usuario_id = u.id
-
-            GROUP BY
-                u.id,
-                u.nome,
-                u.perfil,
-                u.status,
-                u.ultimo_acesso
-
-            ORDER BY
-                CASE
-                    WHEN u.perfil = 'administrador'
-                    THEN 0
-                    ELSE 1
-                END,
-                u.nome COLLATE NOCASE
-        `).all();
-
-        return resposta({
-            sucesso: true,
-            unidade_tempo: "segundos",
-            total_usuarios: resultado.results.length,
-            usuarios: resultado.results,
-            atualizado_em: new Date().toISOString()
-        });
-
-    } catch {
-        return resposta({
-            erro: "Nao foi possivel consultar a atividade"
-        }, 503);
-    }
+export async function onRequest({request,env,data}){
+ const json=(obj,status=200)=>Response.json(obj,{status,headers:{'Cache-Control':'no-store'}});
+ if(request.method!=='GET')return json({erro:'Método não permitido'},405);
+ if(data.usuario?.perfil!=='administrador'||data.usuario.status!=='ativo')return json({erro:'Acesso negado'},403);
+ const {results:usuarios}=await env.DB.prepare(`SELECT u.id,u.nome,u.perfil,u.status,u.ultimo_acesso,
+ coalesce(m.sessoes,0) total_sessoes,(SELECT count(*) FROM registros_acesso r WHERE r.usuario_id=u.id) total_acessos,
+ coalesce(m.permanencia,0) tempo_permanencia,coalesce(m.ativo,0) tempo_ativo,
+ coalesce(m.video,0) tempo_videoaulas,coalesce(m.documento,0) tempo_documentos,
+ datetime(m.interacao,'unixepoch') ultima_atividade,c.pendente,c.detalhe,
+ (unixepoch()-max(c.desde,coalesce(c.atividade,0)))/86400 dias_inativos
+ FROM usuarios u LEFT JOIN mat_uso m ON m.uid=u.id LEFT JOIN mat_controle c ON c.uid=u.id ORDER BY u.id`).all();
+ return json({sucesso:true,unidade_tempo:'segundos',total_usuarios:usuarios.length,usuarios,atualizado_em:new Date().toISOString()});
 }
