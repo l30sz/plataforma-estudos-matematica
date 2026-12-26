@@ -20,7 +20,7 @@ export async function onRequest({ request, env }) {
     return erro("Confira o AUD de estudos", 503);
 
   const sessao = await identificar({
-    request: presenca ? new Request(url, {headers: request.headers}) : request,
+    request: presenca ? new Request(url, {headers: {"Cf-Access-Jwt-Assertion": request.headers.get("Cf-Access-Jwt-Assertion") || ""}}) : request,
     env: {
       DB: env.DB,
       CF_ACCESS_TEAM_DOMAIN: env.CF_ACCESS_TEAM_DOMAIN,
@@ -33,7 +33,14 @@ export async function onRequest({ request, env }) {
       !["administrador", "estudante"].includes(usuario.perfil))
     return erro("Acesso negado", 403);
 
-  if (presenca) return registrar(request, env.DB, usuario.id);
+  if (presenca) {
+    try {
+      return await registrar(request, env.DB, usuario.id,
+        usuario.perfil === "administrador" && url.searchParams.get("diagnostico") === "1");
+    } catch {
+      return erro("Falha ao registrar uso no D1", 503);
+    }
+  }
   const recurso = url.searchParams.get("recurso");
   if (recurso === "usuario")
     return Response.json({
@@ -60,15 +67,22 @@ export async function onRequest({ request, env }) {
     'url("Imagem 1.png")',
     'url("/estudos?recurso=imagem")'
   );
-  const final = html.replace(/<\/body>/i, () =>
-    '<script>(' + observarEstudos.toString() + ')();</script></body>');
+  const teste = usuario.perfil === "administrador" && url.searchParams.get("diagnostico") === "1";
+  const aviso = teste ? '<output id="diagnostico-uso" style="position:fixed;bottom:8px;left:8px;right:8px;padding:12px;background:#143352;color:white;font:16px system-ui;z-index:2147483647" aria-live="polite">Aguardando primeiro sinal…</output>' : '';
+  const trecho = aviso + '<script>' + monitor + '</script>';
+  const final = /<\/body>/i.test(html)
+    ? html.replace(/<\/body>/i, () => trecho + '</body>')
+    : html + trecho;
   return new Response(final, {
     headers: { ...headers, "Content-Type": "text/html; charset=utf-8" }
   });
 }
 
 // Executado no navegador. Só transmite a categoria de atividade.
-function observarEstudos() {
+const monitor = String.raw`(function () {
+  const painel = document.getElementById("diagnostico-uso");
+  let contador = 0;
+  const mostrar = texto => { if (painel) painel.textContent = texto; };
   let ultima = -Infinity, ocupado = false, parado = false;
   for (const nome of ['pointerdown','keydown','wheel','touchmove']) {
     window.addEventListener(nome, evento => {
@@ -85,7 +99,7 @@ function observarEstudos() {
     const modo = video ? 'video' : !ativo ? 'ocioso' :
       document.querySelector('[data-documento-aberto="sim"]') ? 'documento' : 'leitura';
     try {
-      const r = await fetch('/estudos?recurso=presenca', {
+      const r = await fetch('/estudos?recurso=presenca' + (painel ? '&diagnostico=1' : ''), {
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({modo}), redirect:'manual',
         cache:'no-store', signal:AbortSignal.timeout(15000)
@@ -93,17 +107,25 @@ function observarEstudos() {
       if (r.type === 'opaqueredirect' || [401,403].includes(r.status)) {
         parado = true;
         clearInterval(timer);
+        if (painel) { mostrar('Sessão ou autorização inválida. HTTP ' + r.status); return; }
         document.body.replaceChildren('Sessão encerrada. Reabra a plataforma para entrar novamente.');
-      } else if (!r.ok) console.warn('Falha ao registrar presença', r.status);
-    } catch { console.warn('Presença indisponível nesta tentativa.'); }
+      } else if (!r.ok) {
+        mostrar('Falha no registro. HTTP ' + r.status);
+      } else if (painel) {
+        const dados = await r.json();
+        mostrar('Sinais recebidos ' + (++contador) + ' | ' + dados.resultado +
+          ' | Sessões ' + dados.sessoes + ' | Permanência ' + dados.permanencia +
+          ' s | Ativo ' + dados.ativo + ' s');
+      }
+    } catch { mostrar('Sem resposta válida. Confira a conexão e a publicação.'); }
     finally { ocupado = false; }
   }
   const timer = setInterval(sinal,30000);
   document.addEventListener('visibilitychange', () => { ultima = -Infinity; sinal(); });
   sinal();
-}
+})();`;
 
-async function registrar(request, db, id) {
+async function registrar(request, db, id, teste) {
   const resposta = status => new Response(null,{status,headers:{'Cache-Control':'no-store'}});
   if (request.headers.get('Origin') !== 'https://plataforma-estudos-matematica.pages.dev')
     return resposta(403);
@@ -138,5 +160,16 @@ async function registrar(request, db, id) {
       AND ${ligado} AND EXISTS(SELECT 1 FROM mat_uso WHERE uid=? AND interacao=? AND ultimo=?)`)
       .bind(agora,id,id,agora,agora)
   ]);
+  if (teste) {
+    const linha = await db.prepare(`SELECT
+      (SELECT valor FROM configuracoes WHERE chave='monitoramento_sessoes') ligado,
+      m.sessoes,m.permanencia,m.ativo,m.ultimo FROM usuarios u
+      LEFT JOIN mat_uso m ON m.uid=u.id WHERE u.id=?`).bind(id).first();
+    return Response.json({
+      resultado: linha?.ligado !== '1' ? 'Monitoramento desativado' :
+        linha.ultimo >= agora - 9 ? 'Registro confirmado no D1' : 'Sem registro recente',
+      sessoes:linha?.sessoes ?? 0, permanencia:linha?.permanencia ?? 0, ativo:linha?.ativo ?? 0
+    }, {headers:{'Cache-Control':'private, no-store'}});
+  }
   return resposta(204);
 }
